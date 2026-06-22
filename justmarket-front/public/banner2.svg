@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400">
+  <defs>
+    <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1e293b;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0f172a;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="400" fill="url(#g2)"/>
+  <circle cx="900" cy="180" r="300" fill="#0ea5e9" fill-opacity="0.08"/>
+  <circle cx="1100" cy="380" r="200" fill="#38bdf8" fill-opacity="0.06"/>
+  <rect x="100" y="130" width="6" height="140" rx="3" fill="#0ea5e9"/>
+  <text x="130" y="175" font-family="Arial, sans-serif" font-size="20" fill="#38bdf8" font-weight="600">LIMITED OFFER</text>
+  <text x="130" y="245" font-family="Arial, sans-serif" font-size="62" fill="white" font-weight="800">프리미엄 한우</text>
+  <text x="130" y="295" font-family="Arial, sans-serif" font-size="24" fill="#94a3b8">1등급 한우 기획전 · 수량 한정</text>
+  <rect x="130" y="325" width="160" height="48" rx="24" fill="#0ea5e9"/>
+  <text x="210" y="355" font-family="Arial, sans-serif" font-size="17" fill="white" font-weight="700" text-anchor="middle">특가 구매하기</text>
+</svg>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#059669"/>
+      <stop offset="60%" style="stop-color:#0d9488"/>
+      <stop offset="100%" style="stop-color:#0891b2"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#ffffff;stop-opacity:0.20"/>
+      <stop offset="100%" style="stop-color:#ffffff;stop-opacity:0.06"/>
+    </linearGradient>
+    <linearGradient id="badge" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#f59e0b"/>
+      <stop offset="100%" style="stop-color:#ef4444"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 배경 -->
+  <rect width="1200" height="400" fill="url(#bg)"/>
+
+  <!-- 장식 원 -->
+  <circle cx="1120" cy="60"  r="240" fill="white" fill-opacity="0.04"/>
+  <circle cx="1000" cy="360" r="180" fill="white" fill-opacity="0.05"/>
+  <circle cx="50"   cy="50"  r="120" fill="white" fill-opacity="0.04"/>
+  <circle cx="100"  cy="380" r="90"  fill="white" fill-opacity="0.04"/>
+
+  <!-- 웨이브 장식 -->
+  <path d="M0 320 Q300 280 600 310 Q900 340 1200 300 L1200 400 L0 400 Z" fill="white" fill-opacity="0.05"/>
+
+  <!-- 왼쪽: 태그 배지 -->
+  <rect x="80" y="64" width="168" height="34" rx="17" fill="url(#badge)"/>
+  <text x="164" y="86" font-family="Arial, sans-serif" font-size="13" text-anchor="middle" fill="white" font-weight="800">🌿 산지직송 보장</text>
+
+  <!-- 왼쪽: 메인 타이틀 -->
+  <text x="80" y="168" font-family="Arial, sans-serif" font-size="56" fill="white" font-weight="800">오늘의 신선식품</text>
+
+  <!-- 서브 텍스트 -->
+  <text x="80" y="218" font-family="Arial, sans-serif" font-size="20" fill="white" fill-opacity="0.90">농장에서 식탁까지, 당일 수확 직배송</text>
+
+  <!-- 구분선 + 포인트 -->
+  <rect x="80" y="236" width="60" height="3" rx="2" fill="white" fill-opacity="0.5"/>
+
+  <!-- 특징 아이콘 3개 -->
+  <rect x="80" y="254" width="130" height="28" rx="14" fill="white" fill-opacity="0.15"/>
+  <text x="145" y="272" font-family="Arial, sans-serif" font-size="13" text-anchor="middle" fill="white" font-weight="600">✓ 당일 수확</text>
+  <rect x="220" y="254" width="130" height="28" rx="14" fill="white" fill-opacity="0.15"/>
+  <text x="285" y="272" font-family="Arial, sans-serif" font-size="13" text-anchor="middle" fill="white" font-weight="600">✓ 무료 배송</text>
+  <rect x="360" y="254" width="130" height="28" rx="14" fill="white" fill-opacity="0.15"/>
+  <text x="425" y="272" font-family="Arial, sans-serif" font-size="13" text-anchor="middle" fill="white" font-weight="600">✓ 신선 보장</text>
+
+  <!-- CTA 버튼 -->
+  <rect x="80" y="300" width="220" height="52" rx="26" fill="white"/>
+  <text x="190" y="332" font-family="Arial, sans-serif" font-size="16" text-anchor="middle" fill="#059669" font-weight="800">신선식품 보러 가기 →</text>
+
+  <!-- 오른쪽: 이모지 -->
+  <text x="820" y="240" font-family="Arial, sans-serif" font-size="150" text-anchor="middle" dominant-baseline="middle">🥦</text>
+
+  <!-- 오른쪽: 카드 -->
+  <rect x="980" y="90" width="175" height="210" rx="20" fill="url(#card)" stroke="white" stroke-opacity="0.18" stroke-width="1"/>
+  <text x="1067" y="148" font-family="Arial, sans-serif" font-size="13" text-anchor="middle" fill="white" fill-opacity="0.85">무료배송 기준</text>
+  <text x="1067" y="196" font-family="Arial, sans-serif" font-size="38" text-anchor="middle" fill="white" font-weight="900">3만원</text>
+  <text x="1067" y="228" font-family="Arial, sans-serif" font-size="16" text-anchor="middle" fill="white" font-weight="700">이상 구매 시</text>
+  <rect x="1007" y="250" width="120" height="26" rx="13" fill="white" fill-opacity="0.2"/>
+  <text x="1067" y="268" font-family="Arial, sans-serif" font-size="12" text-anchor="middle" fill="white" font-weight="600">전국 무료 배송</text>
+</svg>

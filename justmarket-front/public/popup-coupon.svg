@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="500" viewBox="0 0 420 500">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#7c3aed"/>
+      <stop offset="55%" style="stop-color:#a21caf"/>
+      <stop offset="100%" style="stop-color:#db2777"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#ffffff;stop-opacity:0.20"/>
+      <stop offset="100%" style="stop-color:#ffffff;stop-opacity:0.06"/>
+    </linearGradient>
+    <linearGradient id="coupon" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#fef9c3"/>
+      <stop offset="100%" style="stop-color:#fde68a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 배경 -->
+  <rect width="420" height="500" fill="url(#bg)"/>
+
+  <!-- 장식 원 -->
+  <circle cx="390" cy="50"  r="140" fill="white" fill-opacity="0.06"/>
+  <circle cx="30"  cy="460" r="120" fill="white" fill-opacity="0.06"/>
+  <circle cx="400" cy="430" r="80"  fill="white" fill-opacity="0.04"/>
+  <circle cx="-10" cy="100" r="70"  fill="white" fill-opacity="0.04"/>
+
+  <!-- 상단 별 장식 -->
+  <text x="60"  y="72" font-family="Arial, sans-serif" font-size="18" fill="white" fill-opacity="0.40">✦</text>
+  <text x="340" y="90" font-family="Arial, sans-serif" font-size="14" fill="white" fill-opacity="0.30">✦</text>
+  <text x="310" y="50" font-family="Arial, sans-serif" font-size="22" fill="white" fill-opacity="0.25">✦</text>
+  <text x="80"  y="44" font-family="Arial, sans-serif" font-size="12" fill="white" fill-opacity="0.20">✦</text>
+
+  <!-- 상단 태그 -->
+  <rect x="135" y="42" width="150" height="32" rx="16" fill="white" fill-opacity="0.22"/>
+  <text x="210" y="63" font-family="Arial, sans-serif" font-size="13" text-anchor="middle" fill="white" font-weight="700">🎁 신규회원 전용</text>
+
+  <!-- 메인 이모지 -->
+  <text x="210" y="192" font-family="Arial, sans-serif" font-size="88" text-anchor="middle" dominant-baseline="middle">🎟️</text>
+
+  <!-- 메인 텍스트 -->
+  <text x="210" y="262" font-family="Arial, sans-serif" font-size="28" text-anchor="middle" fill="white" font-weight="800">웰컴 쿠폰 증정</text>
+  <text x="210" y="295" font-family="Arial, sans-serif" font-size="15" text-anchor="middle" fill="white" fill-opacity="0.88">첫 주문 고객님께 드리는 특별 혜택</text>
+
+  <!-- 쿠폰 카드 -->
+  <rect x="36" y="318" width="348" height="100" rx="16" fill="url(#coupon)"/>
+  <!-- 쿠폰 점선 구분선 -->
+  <circle cx="36"  cy="368" r="12" fill="url(#bg)"/>
+  <circle cx="384" cy="368" r="12" fill="url(#bg)"/>
+  <line x1="60" y1="368" x2="360" y2="368" stroke="#d97706" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="210" y="350" font-family="Arial, sans-serif" font-size="13" text-anchor="middle" fill="#92400e" font-weight="600">첫 구매 할인</text>
+  <text x="210" y="400" font-family="Arial, sans-serif" font-size="34" text-anchor="middle" fill="#b45309" font-weight="900">10% OFF</text>
+
+  <!-- CTA 버튼 -->
+  <rect x="60" y="438" width="300" height="48" rx="24" fill="white"/>
+  <text x="210" y="468" font-family="Arial, sans-serif" font-size="16" text-anchor="middle" fill="#7c3aed" font-weight="800">쿠폰 받고 쇼핑하기 →</text>
+</svg>
