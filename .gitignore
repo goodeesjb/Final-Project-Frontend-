@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+DEVELOPMENT_LOG_*.md
+GEMINI_*.md
+DEV_*.md
