@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Image, Layers, LayoutDashboard, Home, Menu, X, Tag, Building2, List, ShoppingCart, Package, Truck, RotateCcw, PieChart, ShoppingBag } from 'lucide-react';
+import { Image, Layers, LayoutDashboard, Home, Menu, X, Tag, Building2, List, ShoppingCart, Package, Truck, RotateCcw, PieChart, ShoppingBag, MessageCircle, HeadphonesIcon, type LucideIcon } from 'lucide-react';
 import { useLocation } from 'wouter';
 import BannerManagement from '@/components/admin/BannerManagement';
 import PopupManagement from '@/components/admin/PopupManagement';
@@ -12,10 +12,13 @@ import ProductManagement from '@/components/admin/ProductManagement';
 import DeliveryManagement from '@/components/admin/DeliveryManagement';
 import RefundManagement from '@/components/admin/RefundManagement';
 import Dashboard from '@/components/admin/Dashboard';
+import ChatManagement from '@/components/admin/ChatManagement';
+import InquiryManagement from '@/components/admin/InquiryManagement';
+import FaqManagement from '@/components/admin/FaqManagement';
 
-type Section = 'dashboard' | 'banner' | 'popup' | 'product' | 'inventory' | 'category' | 'vendor' | 'tag' | 'order' | 'delivery' | 'refund';
+type Section = 'dashboard' | 'banner' | 'popup' | 'product' | 'inventory' | 'category' | 'vendor' | 'tag' | 'order' | 'delivery' | 'refund' | 'chat' | 'inquiry' | 'faq';
 
-const NAV: { key: Section; label: string; icon: any; group?: string }[] = [
+const NAV: { key: Section; label: string; icon: LucideIcon; group?: string }[] = [
   { key: 'dashboard', label: '대시보드', icon: PieChart, group: '홈' },
   { key: 'banner', label: '배너 관리', icon: Image, group: '콘텐츠' },
   { key: 'popup', label: '팝업 관리', icon: Layers, group: '콘텐츠' },
@@ -27,6 +30,9 @@ const NAV: { key: Section; label: string; icon: any; group?: string }[] = [
   { key: 'order', label: '주문 관리', icon: ShoppingCart, group: '운영' },
   { key: 'delivery', label: '배송 관리', icon: Truck, group: '운영' },
   { key: 'refund', label: '환불 관리', icon: RotateCcw, group: '운영' },
+  { key: 'chat', label: '채팅 상담', icon: MessageCircle, group: '고객센터' },
+  { key: 'inquiry', label: '1:1 문의', icon: HeadphonesIcon, group: '고객센터' },
+  { key: 'faq', label: 'FAQ 관리', icon: List, group: '고객센터' },
 ];
 
 export default function AdminPage() {
@@ -57,7 +63,7 @@ export default function AdminPage() {
         </div>
 
         <nav className="flex-1 p-3 overflow-y-auto">
-          {(['홈', '콘텐츠', '상품', '운영'] as const).map(group => (
+          {(['홈', '콘텐츠', '상품', '운영', '고객센터'] as const).map(group => (
             <div key={group} className="mb-3">
               <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-3 mb-1">{group}</p>
               {NAV.filter(n => n.group === group).map(({ key, label, icon: Icon }) => (
@@ -117,6 +123,9 @@ export default function AdminPage() {
             {section === 'order' && <OrderManagement />}
             {section === 'delivery' && <DeliveryManagement />}
             {section === 'refund' && <RefundManagement />}
+            {section === 'chat' && <ChatManagement />}
+            {section === 'inquiry' && <InquiryManagement />}
+            {section === 'faq' && <FaqManagement />}
           </div>
         </main>
       </div>
