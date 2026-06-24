@@ -6,6 +6,7 @@ export interface UserInfo {
   email: string | null;
   phone: string | null;
   createdAt: string;
+  role?: string;
 }
 
 export async function getMyInfo(): Promise<UserInfo | null> {
