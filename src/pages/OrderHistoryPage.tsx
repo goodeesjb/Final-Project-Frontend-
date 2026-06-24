@@ -34,8 +34,8 @@ export default function OrderHistoryPage() {
     setLoading(true); setError(''); setOrders([]);
     try {
       setOrders(await fetchOrderHistory(Number(memberId)));
-    } catch (e: any) {
-      setError(e.message ?? '조회 실패');
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : '조회 실패');
     } finally {
       setLoading(false);
     }
@@ -67,8 +67,8 @@ export default function OrderHistoryPage() {
       alert('환불 요청이 완료되었습니다.');
       setRefundModal(null);
       setRefundReason('');
-    } catch (e: any) {
-      alert(e.message ?? '환불 요청 실패');
+    } catch (e: unknown) {
+      alert(e instanceof Error ? e.message : '환불 요청 실패');
     }
   }
 
