@@ -5,6 +5,7 @@ import { useLocation } from 'wouter';
 interface UserInfo {
   loginId: string;
   name: string;
+  role?: string;
 }
 
 interface Props {
@@ -150,6 +151,15 @@ export default function Header({ cartCount = 0 }: Props) {
                       <User className="w-4 h-4 text-slate-400" />
                       마이페이지
                     </button>
+                    {user.role === '2' && (
+                      <button
+                        onClick={() => { setUserMenuOpen(false); navigate('/admin'); }}
+                        className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-emerald-600 hover:bg-emerald-50 transition-colors"
+                      >
+                        <Shield className="w-4 h-4" />
+                        관리자 페이지
+                      </button>
+                    )}
                     <div className="border-t border-slate-100 mt-1 pt-1">
                       <button
                         onClick={handleLogout}
@@ -289,6 +299,14 @@ export default function Header({ cartCount = 0 }: Props) {
                   >
                     <User className="w-4 h-4 text-slate-400" />마이페이지
                   </button>
+                  {user.role === '2' && (
+                    <button
+                      onClick={() => { setMobileOpen(false); navigate('/admin'); }}
+                      className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                    >
+                      <Shield className="w-4 h-4" />관리자 페이지
+                    </button>
+                  )}
                   <button
                     onClick={handleLogout}
                     className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 rounded-lg transition-colors"

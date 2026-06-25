@@ -1,12 +1,21 @@
 const BASE = '/api/auth';
 
-export async function login(data: { loginId: string; password: string }): Promise<void> {
+export interface LoginResult {
+  loginId: string;
+  name: string;
+  role: string;
+}
+
+export async function login(data: { loginId: string; password: string }): Promise<LoginResult> {
   const res = await fetch(`${BASE}/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   });
   if (!res.ok) throw new Error('아이디 또는 비밀번호가 올바르지 않습니다.');
+  const text = await res.text();
+  if (text.trim()) return JSON.parse(text) as LoginResult;
+  return { loginId: data.loginId, name: data.loginId, role: '1' };
 }
 
 export async function join(data: {
