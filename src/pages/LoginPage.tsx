@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { ShoppingBag, X } from 'lucide-react';
 import { useLocation } from 'wouter';
 import * as authApi from '../api/auth';
+import { getMyInfo } from '../api/user';
 
 type ModalType = 'join' | 'findId' | 'findPw' | null;
 
@@ -55,7 +56,12 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await authApi.login({ loginId, password });
-      localStorage.setItem('grmarket_user', JSON.stringify({ loginId, name: loginId }));
+      const info = await getMyInfo().catch(() => null);
+      localStorage.setItem('grmarket_user', JSON.stringify({
+        loginId,
+        name: info?.name ?? loginId,
+        role: info?.role ?? '1',
+      }));
       window.dispatchEvent(new Event('grmarket-auth-change'));
       navigate('/');
     } catch (err: unknown) {
