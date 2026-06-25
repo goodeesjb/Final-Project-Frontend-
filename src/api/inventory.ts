@@ -1,6 +1,6 @@
 import type { ApiResponse, Inventory, InventoryCreateRequest, InventoryUpdateRequest, InventoryHistory } from '../types';
 
-const BASE = '/api/admin/inventory';
+const BASE = '/api/v1/admin/inventory';
 
 async function safeJson<T>(res: Response): Promise<ApiResponse<T>> {
   const text = await res.text();

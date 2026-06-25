@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
-import { TrendingUp, ShoppingCart, AlertTriangle, Users, MessageSquare, RefreshCw } from 'lucide-react';
+import { TrendingUp, ShoppingCart, AlertTriangle, MessageSquare, RefreshCw } from 'lucide-react';
 import { fetchOrderList } from '@/api/order';
 import { fetchInventoryList } from '@/api/inventory';
+import { getInquiries } from '@/api/inquiry';
 import type { OrderListDto, Inventory } from '@/types';
+import type { InquiryItem } from '@/api/inquiry';
 
 const ORDER_STATUS_LABELS: Record<string, string> = {
   PENDING: '결제 대기',
@@ -62,15 +64,17 @@ function StatCard({
 export default function Dashboard() {
   const [orders, setOrders] = useState<OrderListDto[]>([]);
   const [inventory, setInventory] = useState<Inventory[]>([]);
+  const [inquiries, setInquiries] = useState<InquiryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
 
   async function load() {
     setLoading(true);
     try {
-      const [o, inv] = await Promise.allSettled([fetchOrderList(), fetchInventoryList()]);
+      const [o, inv, inq] = await Promise.allSettled([fetchOrderList(), fetchInventoryList(), getInquiries()]);
       if (o.status === 'fulfilled') setOrders(o.value ?? []);
       if (inv.status === 'fulfilled') setInventory(inv.value ?? []);
+      if (inq.status === 'fulfilled') setInquiries(inq.value ?? []);
       setLastUpdated(new Date());
     } finally {
       setLoading(false);
@@ -83,6 +87,10 @@ export default function Dashboard() {
   const todaySales = todayOrders.reduce((sum, o) => sum + (o.totalAmount ?? 0), 0);
   const todayOrderCount = todayOrders.length;
   const lowStockItems = inventory.filter(i => i.lowStock);
+  const pendingInquiries = inquiries.filter(i => i.status === 'PENDING');
+  const recentInquiries = [...inquiries]
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 5);
   const recentOrders = [...orders]
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
     .slice(0, 8);
@@ -130,11 +138,11 @@ export default function Dashboard() {
           color={lowStockItems.length > 0 ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}
         />
         <StatCard
-          label="신규 회원"
-          value="—"
-          sub="회원 API 미연결"
-          icon={Users}
-          color="bg-orange-100 text-orange-600"
+          label="미답변 문의"
+          value={loading ? '...' : `${pendingInquiries.length}건`}
+          sub={`전체 문의 ${inquiries.length}건`}
+          icon={MessageSquare}
+          color={pendingInquiries.length > 0 ? 'bg-amber-100 text-amber-600' : 'bg-green-100 text-green-600'}
         />
       </div>
 
@@ -236,13 +244,39 @@ export default function Dashboard() {
       <div className="bg-white rounded-xl border border-slate-200 p-5">
         <h3 className="font-semibold text-slate-700 mb-4 flex items-center gap-2">
           <MessageSquare className="w-4 h-4 text-slate-400" />
-          문의사항
+          최근 문의
+          {pendingInquiries.length > 0 && (
+            <span className="bg-amber-500 text-white text-xs rounded-full px-2 py-0.5 font-bold">
+              미답변 {pendingInquiries.length}
+            </span>
+          )}
         </h3>
-        <div className="text-center py-10 text-slate-400">
-          <MessageSquare className="w-10 h-10 mx-auto mb-3 text-slate-200" />
-          <p className="text-sm font-medium">문의 관리 기능 준비 중</p>
-          <p className="text-xs mt-1">백엔드 문의 API 연동 후 표시됩니다.</p>
-        </div>
+        {loading ? (
+          <p className="text-sm text-slate-400">로딩 중...</p>
+        ) : recentInquiries.length === 0 ? (
+          <div className="text-center py-8 text-slate-400">
+            <MessageSquare className="w-8 h-8 mx-auto mb-2 text-slate-200" />
+            <p className="text-sm">문의 내역이 없습니다.</p>
+          </div>
+        ) : (
+          <div className="divide-y divide-slate-50">
+            {recentInquiries.map(inq => (
+              <div key={inq.inquiryId} className="py-3 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-slate-700 truncate">{inq.title}</p>
+                  <p className="text-xs text-slate-400 mt-0.5">{inq.name} · {inq.type} · {new Date(inq.createdAt).toLocaleDateString()}</p>
+                </div>
+                <span className={`flex-shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full border ${
+                  inq.status === 'PENDING'
+                    ? 'bg-amber-50 text-amber-600 border-amber-200'
+                    : 'bg-emerald-50 text-emerald-600 border-emerald-200'
+                }`}>
+                  {inq.status === 'PENDING' ? '미답변' : '답변완료'}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

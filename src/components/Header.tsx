@@ -3,8 +3,9 @@ import { ShoppingCart, Search, Menu, X, User, LogOut, LogIn, ChevronDown, Packag
 import { useLocation } from 'wouter';
 
 interface UserInfo {
-  userId: number;
-  userName: string;
+  loginId: string;
+  name: string;
+  role?: string;
 }
 
 interface Props {
@@ -126,7 +127,7 @@ export default function Header({ cartCount = 0 }: Props) {
                   className="flex items-center gap-2 px-3 py-2 hover:bg-sky-50 rounded-xl transition-colors group"
                 >
                   <User className="w-5 h-5 text-sky-600" />
-                  <span className="text-sm text-sky-600 font-medium">{user.userName}</span>
+                  <span className="text-sm text-sky-600 font-medium">{user.name}</span>
                   <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${userMenuOpen ? 'rotate-180' : ''}`} />
                 </button>
 
@@ -134,7 +135,7 @@ export default function Header({ cartCount = 0 }: Props) {
                   <div className="absolute right-0 top-full mt-1 w-44 bg-white rounded-xl border border-slate-200 shadow-lg py-1 z-50">
                     <div className="px-4 py-2 border-b border-slate-100">
                       <p className="text-xs text-slate-400">로그인됨</p>
-                      <p className="text-sm font-semibold text-slate-700">{user.userName}</p>
+                      <p className="text-sm font-semibold text-slate-700">{user.name}</p>
                     </div>
                     <button
                       onClick={() => { setUserMenuOpen(false); navigate('/orders'); }}
@@ -150,6 +151,15 @@ export default function Header({ cartCount = 0 }: Props) {
                       <User className="w-4 h-4 text-slate-400" />
                       마이페이지
                     </button>
+                    {user.role === '2' && (
+                      <button
+                        onClick={() => { setUserMenuOpen(false); navigate('/admin'); }}
+                        className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-emerald-600 hover:bg-emerald-50 transition-colors"
+                      >
+                        <Shield className="w-4 h-4" />
+                        관리자 페이지
+                      </button>
+                    )}
                     <div className="border-t border-slate-100 mt-1 pt-1">
                       <button
                         onClick={handleLogout}
@@ -226,6 +236,13 @@ export default function Header({ cartCount = 0 }: Props) {
               </a>
             ))}
             <span className="ml-2 px-2.5 py-0.5 bg-red-500 text-white text-xs font-bold rounded-full">SALE</span>
+
+            <button
+              onClick={() => navigate('/customer-service')}
+              className="ml-auto px-4 py-3 text-sm font-medium text-slate-500 hover:text-sky-600 hover:bg-sky-50 transition-colors border-b-2 border-transparent hover:border-sky-500 flex-shrink-0"
+            >
+              고객센터
+            </button>
           </div>
         </div>
 
@@ -268,7 +285,7 @@ export default function Header({ cartCount = 0 }: Props) {
               {user ? (
                 <>
                   <div className="px-4 py-2 text-xs text-slate-400">
-                    <span className="font-medium text-slate-600">{user.userName}</span> 님 환영합니다
+                    <span className="font-medium text-slate-600">{user.name}</span> 님 환영합니다
                   </div>
                   <button
                     onClick={() => { setMobileOpen(false); navigate('/orders'); }}
@@ -282,6 +299,14 @@ export default function Header({ cartCount = 0 }: Props) {
                   >
                     <User className="w-4 h-4 text-slate-400" />마이페이지
                   </button>
+                  {user.role === '2' && (
+                    <button
+                      onClick={() => { setMobileOpen(false); navigate('/admin'); }}
+                      className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                    >
+                      <Shield className="w-4 h-4" />관리자 페이지
+                    </button>
+                  )}
                   <button
                     onClick={handleLogout}
                     className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 rounded-lg transition-colors"
