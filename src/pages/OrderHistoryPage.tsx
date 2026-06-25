@@ -4,12 +4,6 @@ import { requestRefund } from '@/api/refund';
 import type { OrderHistoryDto, OrderDetailDto } from '@/types';
 import { useLocation } from 'wouter';
 
-const ORDER_STATUS_LABELS: Record<string, string> = {
-  PENDING: '결제 대기',
-  PAID: '결제 완료',
-  CANCELLED: '취소됨',
-};
-
 const DELIVERY_STATUS_LABELS: Record<string, string> = {
   READY: '배송 준비',
   SHIPPED: '배송 중',
@@ -40,8 +34,8 @@ export default function OrderHistoryPage() {
     setLoading(true); setError(''); setOrders([]);
     try {
       setOrders(await fetchOrderHistory(Number(memberId)));
-    } catch (e: any) {
-      setError(e.message ?? '조회 실패');
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : '조회 실패');
     } finally {
       setLoading(false);
     }
@@ -73,8 +67,8 @@ export default function OrderHistoryPage() {
       alert('환불 요청이 완료되었습니다.');
       setRefundModal(null);
       setRefundReason('');
-    } catch (e: any) {
-      alert(e.message ?? '환불 요청 실패');
+    } catch (e: unknown) {
+      alert(e instanceof Error ? e.message : '환불 요청 실패');
     }
   }
 
@@ -88,7 +82,7 @@ export default function OrderHistoryPage() {
       <main className="max-w-4xl mx-auto px-4 py-8">
         <form onSubmit={handleSearch} className="bg-white rounded-xl border border-slate-200 p-5 mb-6 flex gap-3">
           <input
-            type="number"
+            type="text"
             placeholder="회원 ID 입력"
             value={memberId}
             onChange={e => setMemberId(e.target.value)}

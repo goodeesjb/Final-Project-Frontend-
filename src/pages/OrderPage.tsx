@@ -15,22 +15,25 @@ export default function OrderPage() {
   const [, navigate] = useLocation();
 
   useEffect(() => {
-    const raw = sessionStorage.getItem('order_items');
-    if (!raw) { navigate('/cart'); return; }
-    try {
-      const parsed: CartItem[] = JSON.parse(raw);
-      if (parsed.length === 0) { navigate('/cart'); return; }
-      setItems(parsed);
-    } catch { navigate('/cart'); return; }
-
-    const stored = localStorage.getItem('grmarket_user');
-    if (stored) {
+    async function init() {
+      const raw = sessionStorage.getItem('order_items');
+      if (!raw) { navigate('/cart'); return; }
       try {
-        const u = JSON.parse(stored);
-        setForm(f => ({ ...f, memberId: String(u.userId), receiverName: u.userName }));
-      } catch { /* ignore */ }
+        const parsed: CartItem[] = JSON.parse(raw);
+        if (parsed.length === 0) { navigate('/cart'); return; }
+        setItems(parsed);
+      } catch { navigate('/cart'); return; }
+
+      const stored = localStorage.getItem('grmarket_user');
+      if (stored) {
+        try {
+          const u = JSON.parse(stored);
+          setForm(f => ({ ...f, memberId: String(u.userId), receiverName: u.userName }));
+        } catch { /* ignore */ }
+      }
     }
-  }, []);
+    init();
+  }, [navigate]);
 
   const total = items.reduce((s, i) => s + i.price * i.quantity, 0);
 
@@ -92,7 +95,7 @@ export default function OrderPage() {
             <div>
               <label className="block text-xs font-medium text-slate-500 mb-1.5">회원 ID</label>
               <input
-                type="number"
+                type="text"
                 placeholder="회원 번호"
                 value={form.memberId}
                 onChange={e => setForm(f => ({ ...f, memberId: e.target.value }))}
