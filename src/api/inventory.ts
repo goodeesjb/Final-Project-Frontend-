@@ -26,8 +26,8 @@ export async function createInventory(dto: InventoryCreateRequest): Promise<Inve
   return json.data;
 }
 
-export async function updateInventory(productId: number, dto: InventoryUpdateRequest): Promise<Inventory> {
-  const res = await fetch(`${BASE}/product/${productId}`, {
+export async function updateInventory(inventoryId: number, dto: InventoryUpdateRequest): Promise<Inventory> {
+  const res = await fetch(`${BASE}/${inventoryId}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(dto),

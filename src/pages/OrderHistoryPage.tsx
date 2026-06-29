@@ -3,6 +3,7 @@ import { fetchOrderHistory, fetchOrderDetail } from '@/api/userOrder';
 import { requestRefund } from '@/api/refund';
 import type { OrderHistoryDto, OrderDetailDto } from '@/types';
 import { useLocation } from 'wouter';
+import Header from '@/components/Header';
 
 const DELIVERY_STATUS_LABELS: Record<string, string> = {
   READY: '배송 준비',
@@ -74,6 +75,7 @@ export default function OrderHistoryPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
+      <Header />
       <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center gap-4">
         <button onClick={() => navigate('/')} className="text-slate-400 hover:text-slate-600 text-sm">← 홈으로</button>
         <h1 className="text-xl font-bold text-slate-800">주문 내역</h1>

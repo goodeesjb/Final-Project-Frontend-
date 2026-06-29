@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { fetchCart, updateCartItemQty, deleteCartItem } from '@/api/cart';
 import type { CartItem } from '@/types';
 import { useLocation } from 'wouter';
+import Header from '@/components/Header';
 
 export default function CartPage() {
   const [items, setItems] = useState<CartItem[]>([]);
@@ -59,6 +60,7 @@ export default function CartPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
+      <Header />
       <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center gap-4">
         <button onClick={() => navigate('/')} className="text-slate-400 hover:text-slate-600 text-sm">← 쇼핑 계속하기</button>
         <h1 className="text-xl font-bold text-slate-800">장바구니</h1>

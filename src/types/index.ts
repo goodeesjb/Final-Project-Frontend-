@@ -60,14 +60,18 @@ export interface Inventory {
   inventoryId: number;
   productId: number;
   productName: string;
+  productOptionId: number | null;
+  optionName: string | null;
   stockQuantity: number;
   safetyQuantity: number;
   expirationDate: string | null;
   lowStock: boolean;
+  batchNo: number | null;
+  promotion: boolean;
 }
 
 export interface InventoryCreateRequest {
-  productId: number;
+  productOptionId: number;
   stockQuantity: number;
   safetyQuantity: number;
   expirationDate: string | null;
@@ -85,6 +89,9 @@ export interface InventoryHistory {
   historyId: number;
   inventoryId: number;
   productId: number;
+  productName: string;
+  productOptionId: number | null;
+  optionName: string | null;
   changeType: 'IN' | 'OUT' | 'DIS' | 'ADJ';
   changeQuantity: number;
   beforeQuantity: number;
@@ -174,13 +181,24 @@ export interface TagRequest {
 // --- Cart ---
 export interface CartItem {
   productId: number;
+  productOptionId: number | null;
   productName: string;
   price: number;
   quantity: number;
 }
 
+export interface ProductOption {
+  productOptionId: number;
+  optionName: string;
+  additionalPrice: number;
+  skuCode: string;
+  isPromotion: boolean;
+  optionStock: number;
+}
+
 export interface AddCartItemRequest {
   productId: number;
+  productOptionId: number | null;
   productName: string;
   price: number;
   quantity: number;
@@ -265,12 +283,15 @@ export interface RefundRequestDto {
 
 // --- Payment ---
 export interface KakaoPayReadyRequest {
-  orderNo: string;
-  memberId: number;
-  itemName: string;
-  quantity: number;
+  userId: number;
+  items: Array<{
+    productId: number;
+    productOptionId: number | null;
+    productName: string;
+    price: number;
+    quantity: number;
+  }>;
   totalAmount: number;
-  productId: number;
   receiverName: string;
   receiverPhone: string;
   deliveryAddress: string;
