@@ -47,7 +47,7 @@ export default function ChatWidget() {
   const [phase, setPhase] = useState<'idle' | 'chatting'>('idle');
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
-  const [unread, setUnread] = useState(0);
+  const [unread, setUnread] = useState(() => Number(localStorage.getItem('grmarket_chat_unread') ?? 0));
 
   const roomIdRef = useRef<number | null>(null);
   const stompRef = useRef<Client | null>(null);
@@ -66,6 +66,10 @@ export default function ChatWidget() {
   }, []);
 
   useEffect(() => {
+    localStorage.setItem('grmarket_chat_unread', String(unread));
+  }, [unread]);
+
+  useEffect(() => {
     function handleAuthChange() {
       const { loginId } = getUser();
       if (!loginId) {
@@ -75,7 +79,9 @@ export default function ChatWidget() {
         setPhase('idle');
         setMessages([]);
         setInput('');
+        setUnread(0);
         setOpen(false);
+        localStorage.removeItem('grmarket_chat_unread');
       }
     }
     window.addEventListener('grmarket-auth-change', handleAuthChange);
