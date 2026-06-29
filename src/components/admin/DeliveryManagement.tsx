@@ -34,7 +34,11 @@ export default function DeliveryManagement() {
     finally { setLoading(false); }
   }
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    const interval = setInterval(load, 30000);
+    return () => clearInterval(interval);
+  }, []);
 
   async function handleStatusUpdate(orderNo: string, nextStatus: string) {
     if (!window.confirm(`배송 상태를 "${STATUS_LABELS[nextStatus]}"으로 변경하시겠습니까?`)) return;
