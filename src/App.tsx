@@ -1,4 +1,4 @@
-import { Router, Route, Switch, Redirect } from "wouter";
+import { Router, Route, Switch } from "wouter";
 import HomePage from './pages/HomePage';
 import AdminPage from './pages/AdminPage';
 import CartPage from './pages/CartPage';
@@ -8,13 +8,10 @@ import OrderHistoryPage from './pages/OrderHistoryPage';
 import LoginPage from './pages/LoginPage';
 import MyPage from './pages/MyPage';
 import CustomerServicePage from './pages/CustomerServicePage';
+import SearchPage from './pages/SearchPage';
 import ChatWidget from './components/ChatWidget';
 
 function AdminRoute() {
-  const stored = localStorage.getItem('grmarket_user');
-  const user = stored ? JSON.parse(stored) : null;
-  if (!user) return <Redirect to="/login" />;
-  if (user.role !== '2') return <Redirect to="/" />;
   return <AdminPage />;
 }
 
@@ -30,6 +27,7 @@ function App() {
         <Route path="/login" component={LoginPage} />
         <Route path="/mypage" component={MyPage} />
         <Route path="/customer-service" component={CustomerServicePage} />
+        <Route path="/search" component={SearchPage} />
         <Route path="/" component={HomePage} />
       </Switch>
       <ChatWidget />

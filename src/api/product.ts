@@ -1,4 +1,4 @@
-import type { ApiResponse, Product, ProductRequest, ProductPage } from '../types';
+import type { ApiResponse, Product, ProductRequest, ProductPage, ProductOption } from '../types';
 
 const BASE = '/api/v1/admin/products';
 
@@ -59,6 +59,13 @@ export async function deleteProduct(id: number): Promise<string> {
 export async function restoreProduct(id: number): Promise<string> {
   const res = await fetch(`${BASE}/${id}/restore`, { method: 'PATCH' });
   const json = await safeJson<string>(res);
+  if (!json.success) throw new Error(json.error?.message);
+  return json.data;
+}
+
+export async function fetchProductOptions(productId: number): Promise<ProductOption[]> {
+  const res = await fetch(`/api/v1/admin/products/options/product/${productId}`);
+  const json = await safeJson<ProductOption[]>(res);
   if (!json.success) throw new Error(json.error?.message);
   return json.data;
 }

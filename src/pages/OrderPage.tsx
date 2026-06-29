@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
 import type { CartItem } from '@/types';
+import Header from '@/components/Header';
+import { getMyInfo } from '@/api/user';
+import { fetchAddresses } from '@/api/address';
 
 interface DeliveryForm {
   memberId: string;
@@ -11,7 +14,10 @@ interface DeliveryForm {
 
 export default function OrderPage() {
   const [items, setItems] = useState<CartItem[]>([]);
-  const [form, setForm] = useState<DeliveryForm>({ memberId: '', receiverName: '', receiverPhone: '', deliveryAddress: '' });
+  const [loginId, setLoginId] = useState('');
+  const [form, setForm] = useState<DeliveryForm>({
+    memberId: '', receiverName: '', receiverPhone: '', deliveryAddress: '',
+  });
   const [, navigate] = useLocation();
 
   useEffect(() => {
@@ -24,13 +30,43 @@ export default function OrderPage() {
         setItems(parsed);
       } catch { navigate('/cart'); return; }
 
+      // localStorage 기본값
       const stored = localStorage.getItem('grmarket_user');
       if (stored) {
         try {
           const u = JSON.parse(stored);
-          setForm(f => ({ ...f, memberId: String(u.userId), receiverName: u.userName }));
+          setLoginId(u.loginId ?? '');
+          setForm(f => ({
+            ...f,
+            memberId: String(u.userId ?? ''),
+            receiverName: u.userName ?? u.name ?? '',
+          }));
         } catch { /* ignore */ }
       }
+
+      // DB에서 전화번호 + 기본 배송지 조회
+      try {
+        const [info, addresses] = await Promise.allSettled([
+          getMyInfo(),
+          fetchAddresses(),
+        ]);
+
+        if (info.status === 'fulfilled' && info.value) {
+          setForm(f => ({
+            ...f,
+            receiverName: f.receiverName || info.value!.name,
+            receiverPhone: info.value!.phone ?? '',
+          }));
+        }
+
+        if (addresses.status === 'fulfilled' && addresses.value.length > 0) {
+          const defaultAddr = addresses.value.find(a => a.isDefault) ?? addresses.value[0];
+          setForm(f => ({
+            ...f,
+            deliveryAddress: f.deliveryAddress || defaultAddr.address,
+          }));
+        }
+      } catch { /* 미로그인 등 무시 */ }
     }
     init();
   }, [navigate]);
@@ -45,12 +81,15 @@ export default function OrderPage() {
 
   if (items.length === 0) return null;
 
+  const readonlyCls = 'w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm bg-slate-50 text-slate-500 cursor-not-allowed';
+  const inputCls = 'w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400';
+
   return (
     <div className="min-h-screen bg-slate-50">
+      <Header />
       <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center gap-4">
         <button onClick={() => navigate('/cart')} className="text-slate-400 hover:text-slate-600 text-sm">← 장바구니로</button>
         <h1 className="text-xl font-bold text-slate-800">주문서</h1>
-        {/* 단계 표시 */}
         <div className="ml-auto flex items-center gap-2 text-xs text-slate-400">
           <span className="font-bold text-sky-600">1 주문정보</span>
           <span>›</span>
@@ -86,34 +125,26 @@ export default function OrderPage() {
           </div>
         </section>
 
-        {/* 배송지 입력 */}
+        {/* 배송 정보 */}
         <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-100">
             <h2 className="font-bold text-slate-800">배송 정보</h2>
           </div>
           <form onSubmit={handleNext} className="px-5 py-5 space-y-4">
+
+            {/* 아이디 — 수정불가 */}
             <div>
-              <label className="block text-xs font-medium text-slate-500 mb-1.5">회원 ID</label>
-              <input
-                type="text"
-                placeholder="회원 번호"
-                value={form.memberId}
-                onChange={e => setForm(f => ({ ...f, memberId: e.target.value }))}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400"
-                required
-              />
+              <label className="block text-xs font-medium text-slate-500 mb-1.5">아이디</label>
+              <input type="text" value={loginId} readOnly className={readonlyCls} />
             </div>
+
+            {/* 이름 — 수정불가 */}
             <div>
-              <label className="block text-xs font-medium text-slate-500 mb-1.5">수령인</label>
-              <input
-                type="text"
-                placeholder="수령인 이름"
-                value={form.receiverName}
-                onChange={e => setForm(f => ({ ...f, receiverName: e.target.value }))}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400"
-                required
-              />
+              <label className="block text-xs font-medium text-slate-500 mb-1.5">이름</label>
+              <input type="text" value={form.receiverName} readOnly className={readonlyCls} />
             </div>
+
+            {/* 전화번호 — 수정가능 */}
             <div>
               <label className="block text-xs font-medium text-slate-500 mb-1.5">전화번호</label>
               <input
@@ -121,10 +152,12 @@ export default function OrderPage() {
                 placeholder="010-0000-0000"
                 value={form.receiverPhone}
                 onChange={e => setForm(f => ({ ...f, receiverPhone: e.target.value }))}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400"
+                className={inputCls}
                 required
               />
             </div>
+
+            {/* 배송지 주소 — 수정가능 */}
             <div>
               <label className="block text-xs font-medium text-slate-500 mb-1.5">배송지 주소</label>
               <input
@@ -132,7 +165,7 @@ export default function OrderPage() {
                 placeholder="배송지 주소를 입력하세요"
                 value={form.deliveryAddress}
                 onChange={e => setForm(f => ({ ...f, deliveryAddress: e.target.value }))}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400"
+                className={inputCls}
                 required
               />
             </div>

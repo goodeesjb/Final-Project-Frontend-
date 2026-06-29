@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
 import { paymentReady } from '@/api/payment';
 import type { CartItem } from '@/types';
+import Header from '@/components/Header';
 
 interface DeliveryForm {
   memberId: string;
@@ -37,20 +38,16 @@ export default function PaymentPage() {
     setError('');
     setLoading(true);
     try {
-      const firstItem = items[0];
-      const totalQty = items.reduce((s, i) => s + i.quantity, 0);
-      const orderNo = `ORD-${Date.now()}`;
-      const itemName = items.length > 1
-        ? `${firstItem.productName} 외 ${items.length - 1}건`
-        : firstItem.productName;
-
       const res = await paymentReady({
-        orderNo,
-        memberId: Number(delivery.memberId),
-        itemName,
-        quantity: totalQty,
+        userId: Number(delivery.memberId),
+        items: items.map(item => ({
+          productId: item.productId,
+          productOptionId: item.productOptionId,
+          productName: item.productName,
+          price: item.price,
+          quantity: item.quantity,
+        })),
         totalAmount: total,
-        productId: firstItem.productId,
         receiverName: delivery.receiverName,
         receiverPhone: delivery.receiverPhone,
         deliveryAddress: delivery.deliveryAddress,
@@ -78,6 +75,7 @@ export default function PaymentPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
+      <Header />
       <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center gap-4">
         <button onClick={() => navigate('/order')} className="text-slate-400 hover:text-slate-600 text-sm">← 주문정보로</button>
         <h1 className="text-xl font-bold text-slate-800">결제</h1>

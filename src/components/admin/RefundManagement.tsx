@@ -45,7 +45,11 @@ export default function RefundManagement() {
     }
   }
 
-  useEffect(() => { load(); }, [filterStatus]);
+  useEffect(() => {
+    load();
+    const interval = setInterval(load, 30000);
+    return () => clearInterval(interval);
+  }, [filterStatus]);
 
   async function handleStatusChange(refundId: number, newStatus: string) {
     const label = NEXT_STATUS_LABELS[newStatus] ?? newStatus;
