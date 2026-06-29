@@ -9,6 +9,7 @@ import LoginPage from './pages/LoginPage';
 import MyPage from './pages/MyPage';
 import CustomerServicePage from './pages/CustomerServicePage';
 import ChatWidget from './components/ChatWidget';
+import DevPlayground from './pages/playground/DevPlayground';
 
 function AdminRoute() {
   const stored = localStorage.getItem('grmarket_user');
@@ -30,6 +31,7 @@ function App() {
         <Route path="/login" component={LoginPage} />
         <Route path="/mypage" component={MyPage} />
         <Route path="/customer-service" component={CustomerServicePage} />
+        <Route path="/dev/playground" component={DevPlayground} />
         <Route path="/" component={HomePage} />
       </Switch>
       <ChatWidget />
@@ -38,3 +40,4 @@ function App() {
 }
 
 export default App;
+

@@ -67,7 +67,7 @@ export interface Inventory {
 }
 
 export interface InventoryCreateRequest {
-  productId: number;
+  productOptionId: number;
   stockQuantity: number;
   safetyQuantity: number;
   expirationDate: string | null;
