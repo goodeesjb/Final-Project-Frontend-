@@ -67,7 +67,7 @@ export interface Inventory {
 }
 
 export interface InventoryCreateRequest {
-  productId: number;
+  productOptionId: number;
   stockQuantity: number;
   safetyQuantity: number;
   expirationDate: string | null;
@@ -106,6 +106,7 @@ export interface Product {
   tags: string[];
   status: 'SALE' | 'HOLD' | 'DELETED';
   type: 'REFRIGERATED' | 'FROZEN' | 'ROOM_TEMP';
+  totalStock: number;
 }
 
 export interface ProductRequest {
@@ -152,12 +153,14 @@ export interface CategoryUpdateRequest {
 export interface Vendor {
   vendorId: number;
   vendorName: string;
+  vendorCode: string;
   vendorTel: string | null;
   status: 'ACTIVE' | 'INACTIVE';
 }
 
 export interface VendorRequest {
   vendorName: string;
+  vendorCode: string;
   vendorTel: string;
 }
 
@@ -282,3 +285,30 @@ export interface KakaoPayReadyResponse {
   next_redirect_mobile_url: string;
   created_at: string;
 }
+
+// --- Review ---
+export interface ReviewCreateRequest {
+  productId: number;
+  orderSeq: number;
+  rating: number;
+  content: string;
+}
+
+export interface ReviewResponse {
+  reviewId: number;
+  content: string;
+  writer: string;
+  writerLoginId: string | null;
+  rating: number;
+  createdAt: string;
+  optionName?: string;
+}
+
+export interface ReviewPage {
+  content: ReviewResponse[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+}
+

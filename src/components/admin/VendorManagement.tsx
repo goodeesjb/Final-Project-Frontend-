@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
-import { fetchVendors, createVendor, updateVendor, deleteVendor } from '@/api/vendor';
+import { fetchVendors, createVendor, updateVendor, deleteVendor } from '@/features/vendor/api/vendor';
 import type { Vendor, VendorRequest } from '@/types';
 
 const EMPTY: VendorRequest = { vendorName: '', vendorTel: '' };

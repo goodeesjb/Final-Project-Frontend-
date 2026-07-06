@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Plus, Pencil, Trash2, RotateCcw, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Product, ProductRequest, ProductPage, Category, Vendor } from '@/types';
-import { fetchProducts, createProduct, updateProduct, deleteProduct, restoreProduct } from '@/api/product';
-import { fetchCategoryTreeAdmin } from '@/api/category';
-import { fetchVendors } from '@/api/vendor';
+import { fetchProducts, createProduct, updateProduct, deleteProduct, restoreProduct } from '@/features/product/api/product';
+import { fetchCategoryTreeAdmin } from '@/features/category/api/category';
+import { fetchVendors } from '@/features/vendor/api/vendor';
 
 const STATUS_COLOR: Record<string, string> = {
   SALE: 'bg-green-100 text-green-700',
