@@ -4,7 +4,6 @@ import { requestRefund, fetchRefundList } from '@/api/refund';
 import type { OrderListDto, OrderReceiptDto } from '@/types';
 
 const ORDER_STATUS_COLOR: Record<string, string> = {
-  PENDING: 'bg-yellow-100 text-yellow-700',
   PAID: 'bg-green-100 text-green-700',
   ORDER_COMPLETE: 'bg-emerald-100 text-emerald-700',
   CANCELLED: 'bg-red-100 text-red-600',
@@ -12,16 +11,13 @@ const ORDER_STATUS_COLOR: Record<string, string> = {
 };
 
 const ORDER_STATUS_LABEL: Record<string, string> = {
-  PENDING: '대기중',
   PAID: '결제완료',
   ORDER_COMPLETE: '주문완료',
   CANCELLED: '취소됨',
   REFUNDED: '환불완료',
 };
 
-const NEXT_ORDER_STATUSES: Record<string, string[]> = {
-  PENDING: ['PAID', 'CANCELLED'],
-};
+const NEXT_ORDER_STATUSES: Record<string, string[]> = {};
 
 const DELIVERY_STATUS_LABEL: Record<string, string> = {
   READY: '배송 준비',
@@ -52,7 +48,7 @@ export default function OrderManagement() {
 
   // 환불 요청 모달
   const [refundModal, setRefundModal] = useState<RefundModal | null>(null);
-  const [refundType, setRefundType] = useState<'CANCEL' | 'REFUND'>('CANCEL');
+  const [refundType, setRefundType] = useState<'CANCEL' | 'SHIPPING_REFUND' | 'REFUND'>('CANCEL');
   const [refundAmount, setRefundAmount] = useState('');
   const [refundReason, setRefundReason] = useState('');
   const [refundLoading, setRefundLoading] = useState(false);
@@ -70,18 +66,25 @@ export default function OrderManagement() {
       const params: Record<string, string> = {};
       if (memberName) params.memberName = memberName;
       if (orderStatus) params.orderStatus = orderStatus;
-      const [orderData, refundData] = await Promise.all([
+      const [orderResult, refundResult] = await Promise.allSettled([
         fetchOrderList(params),
         fetchRefundList({}),
       ]);
-      setOrders(orderData);
+      if (orderResult.status === 'rejected') {
+        throw new Error(orderResult.reason?.message ?? '주문 조회 실패');
+      }
+      setOrders(orderResult.value);
       // REQUESTED/PROCESSING 상태만 추적 — REJECTED/COMPLETED는 재요청 허용
-      setRefundedOrders(new Set(
-        refundData
-          .filter(r => r.refundId != null &&
-            (r.refundStatus === 'REQUESTED' || r.refundStatus === 'PROCESSING'))
-          .map(r => r.orderNo)
-      ));
+      if (refundResult.status === 'fulfilled') {
+        setRefundedOrders(new Set(
+          refundResult.value
+            .filter(r => r.refundId != null &&
+              (r.refundStatus === 'REQUESTED' || r.refundStatus === 'PROCESSING'))
+            .map(r => r.orderNo)
+        ));
+      } else {
+        setRefundedOrders(new Set());
+      }
     } catch (e: any) { setError(e.message ?? '조회 실패'); }
     finally { setLoading(false); }
   }
@@ -92,14 +95,21 @@ export default function OrderManagement() {
     return () => clearInterval(interval);
   }, []);
 
-  async function searchReceipt() {
-    const groupNo = receiptInput.trim();
-    if (!groupNo) return;
+  useEffect(() => { load(); }, [orderStatus]);
+
+  async function searchReceiptByGroupNo(groupNo: string) {
+    setReceiptInput(groupNo);
     setReceiptGroupNo(groupNo);
     setReceiptLoading(true); setReceiptError('');
     try { setReceipt(await fetchOrderReceipt(groupNo)); }
     catch (e: any) { setReceiptError(e.message ?? '조회 실패'); setReceipt([]); }
     finally { setReceiptLoading(false); }
+  }
+
+  async function searchReceipt() {
+    const groupNo = receiptInput.trim();
+    if (!groupNo) return;
+    await searchReceiptByGroupNo(groupNo);
   }
 
   async function handleStatusChange(orderNo: string, newStatus: string) {
@@ -174,7 +184,6 @@ export default function OrderManagement() {
               onChange={e => setOrderStatus(e.target.value)}
             >
               <option value="">전체</option>
-              <option value="PENDING">대기중</option>
               <option value="PAID">결제완료</option>
               <option value="CANCELLED">취소됨</option>
               <option value="REFUNDED">환불완료</option>
@@ -198,6 +207,7 @@ export default function OrderManagement() {
                 <th className="py-2 px-3 font-medium">배송상태</th>
                 <th className="py-2 px-3 font-medium">주문상태</th>
                 <th className="py-2 px-3 font-medium">주문일</th>
+                <th className="py-2 px-3 font-medium">영수증</th>
                 <th className="py-2 px-3 font-medium">환불</th>
               </tr>
             </thead>
@@ -222,6 +232,16 @@ export default function OrderManagement() {
                     </span>
                   </td>
                   <td className="py-2 px-3 text-slate-400 text-xs">{o.createdAt?.slice(0, 10)}</td>
+                  <td className="py-2 px-3">
+                    {o.paymentGroupNo && (
+                      <button
+                        onClick={() => searchReceiptByGroupNo(o.paymentGroupNo!)}
+                        className="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded"
+                      >
+                        영수증
+                      </button>
+                    )}
+                  </td>
                   <td className="py-2 px-3">
                     <div className="flex gap-1 flex-wrap">
                       {/* 상태 변경 버튼 (PENDING → PAID/취소) */}
@@ -267,7 +287,7 @@ export default function OrderManagement() {
                 </tr>
               ))}
               {!loading && orders.length === 0 && (
-                <tr><td colSpan={9} className="py-6 text-center text-slate-400 text-sm">주문이 없습니다.</td></tr>
+                <tr><td colSpan={10} className="py-6 text-center text-slate-400 text-sm">주문이 없습니다.</td></tr>
               )}
             </tbody>
           </table>
@@ -307,6 +327,7 @@ export default function OrderManagement() {
                 <tr className="border-b border-slate-200 text-slate-500">
                   <th className="py-1.5 text-left font-medium">주문번호</th>
                   <th className="py-1.5 text-left font-medium">상품명</th>
+                  <th className="py-1.5 text-left font-medium">옵션</th>
                   <th className="py-1.5 text-right font-medium">수량</th>
                   <th className="py-1.5 text-right font-medium">단가</th>
                   <th className="py-1.5 text-right font-medium">소계</th>
@@ -317,6 +338,7 @@ export default function OrderManagement() {
                   <tr key={i} className="border-b border-slate-100">
                     <td className="py-1.5 font-mono text-xs text-slate-400">{r.orderNo}</td>
                     <td className="py-1.5">{r.productName}</td>
+                    <td className="py-1.5 text-slate-500 text-xs">{r.optionName ?? '-'}</td>
                     <td className="py-1.5 text-right">{r.quantity}</td>
                     <td className="py-1.5 text-right">{r.price?.toLocaleString()}원</td>
                     <td className="py-1.5 text-right font-medium">{r.subtotal?.toLocaleString()}원</td>
@@ -349,6 +371,16 @@ export default function OrderManagement() {
                       className="accent-sky-600"
                     />
                     <span className="text-sm text-slate-700">배송 전 취소</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      value="SHIPPING_REFUND"
+                      checked={refundType === 'SHIPPING_REFUND'}
+                      onChange={() => setRefundType('SHIPPING_REFUND')}
+                      className="accent-sky-600"
+                    />
+                    <span className="text-sm text-slate-700">배송중 환불</span>
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input

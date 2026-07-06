@@ -22,6 +22,7 @@ const NEXT_STATUS_LABELS: Record<string, string> = {
 
 const TYPE_LABELS: Record<string, string> = {
   CANCEL: '배송 전 취소',
+  SHIPPING_REFUND: '배송중 환불',
   REFUND: '반품',
 };
 

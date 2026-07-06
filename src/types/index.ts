@@ -183,6 +183,7 @@ export interface CartItem {
   productId: number;
   productOptionId: number | null;
   productName: string;
+  optionName: string | null;
   price: number;
   quantity: number;
 }
@@ -200,6 +201,7 @@ export interface AddCartItemRequest {
   productId: number;
   productOptionId: number | null;
   productName: string;
+  optionName: string | null;
   price: number;
   quantity: number;
 }
@@ -223,6 +225,7 @@ export interface OrderReceiptDto {
   receiverPhone: string;
   deliveryAddress: string;
   productName: string;
+  optionName: string | null;
   price: number;
   quantity: number;
   subtotal: number;
@@ -235,6 +238,7 @@ export interface OrderReceiptDto {
 // --- User Order ---
 export interface OrderHistoryDto {
   orderNo: string;
+  paymentGroupNo: string;
   productName: string;
   price: number;
   quantity: number;
@@ -247,6 +251,7 @@ export interface OrderHistoryDto {
 
 export interface OrderDetailDto {
   productName: string;
+  optionName: string | null;
   price: number;
   quantity: number;
   subtotal: number;
@@ -284,6 +289,7 @@ export interface RefundRequestDto {
 // --- Payment ---
 export interface KakaoPayReadyRequest {
   userId: number;
+  loginId?: string;
   items: Array<{
     productId: number;
     productOptionId: number | null;

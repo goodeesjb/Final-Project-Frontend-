@@ -8,8 +8,8 @@ async function safeJson<T>(res: Response): Promise<ApiResponse<T>> {
   return JSON.parse(text) as ApiResponse<T>;
 }
 
-export async function fetchOrderHistory(memberId: number): Promise<OrderHistoryDto[]> {
-  const res = await fetch(`${BASE}?memberId=${memberId}`);
+export async function fetchOrderHistory(loginId: string): Promise<OrderHistoryDto[]> {
+  const res = await fetch(`${BASE}?loginId=${encodeURIComponent(loginId)}`);
   const json = await safeJson<OrderHistoryDto[]>(res);
   if (!json.success) throw new Error(json.error?.message);
   return json.data;

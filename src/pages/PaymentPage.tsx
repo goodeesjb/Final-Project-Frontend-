@@ -6,6 +6,7 @@ import Header from '@/components/Header';
 
 interface DeliveryForm {
   memberId: string;
+  loginId: string;
   receiverName: string;
   receiverPhone: string;
   deliveryAddress: string;
@@ -40,6 +41,7 @@ export default function PaymentPage() {
     try {
       const res = await paymentReady({
         userId: Number(delivery.memberId),
+        loginId: delivery.loginId,
         items: items.map(item => ({
           productId: item.productId,
           productOptionId: item.productOptionId,

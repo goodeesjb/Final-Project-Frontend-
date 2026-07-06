@@ -4,6 +4,7 @@ import AdminPage from './pages/AdminPage';
 import CartPage from './pages/CartPage';
 import OrderPage from './pages/OrderPage';
 import PaymentPage from './pages/PaymentPage';
+import PaymentSuccessPage from './pages/PaymentSuccessPage';
 import OrderHistoryPage from './pages/OrderHistoryPage';
 import LoginPage from './pages/LoginPage';
 import MyPage from './pages/MyPage';
@@ -23,6 +24,7 @@ function App() {
         <Route path="/cart" component={CartPage} />
         <Route path="/order" component={OrderPage} />
         <Route path="/payment" component={PaymentPage} />
+        <Route path="/payment/success" component={PaymentSuccessPage} />
         <Route path="/orders" component={OrderHistoryPage} />
         <Route path="/login" component={LoginPage} />
         <Route path="/mypage" component={MyPage} />
