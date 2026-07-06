@@ -19,11 +19,11 @@ export async function paymentReady(dto: KakaoPayReadyRequest): Promise<KakaoPayR
   return json.data;
 }
 
-export async function paymentCancel(tid: string, cancelAmount: number): Promise<void> {
+export async function paymentCancel(paymentGroupNo: string): Promise<void> {
   const res = await fetch(`${BASE}/cancel`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ tid, cancelAmount, cancelTaxFreeAmount: 0 }),
+    body: JSON.stringify({ paymentGroupNo }),
   });
   const json = await safeJson<null>(res);
   if (!json.success) throw new Error(json.error?.message);

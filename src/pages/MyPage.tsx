@@ -1,18 +1,21 @@
 import { useState, useEffect } from 'react';
-import { User, Lock, Trash2, ChevronRight, ClipboardList } from 'lucide-react';
+import { User, Lock, Trash2, ChevronRight, ClipboardList, MapPin, Plus, X } from 'lucide-react';
 import { useLocation } from 'wouter';
 import * as userApi from '../api/user';
 import type { UserInfo } from '../api/user';
 import { getMyInquiries } from '../api/inquiry';
 import type { InquiryItem } from '../api/inquiry';
+import { fetchAddresses, saveAddress, deleteAddress } from '../api/address';
+import type { Address, AddressSaveRequest } from '../api/address';
 import Header from '../components/Header';
 
-type Tab = 'info' | 'profile' | 'password' | 'inquiry' | 'withdraw';
+type Tab = 'info' | 'profile' | 'password' | 'address' | 'inquiry' | 'withdraw';
 
 const TAB_LIST: { key: Tab; label: string; icon: React.ReactNode }[] = [
   { key: 'info', label: '내 정보', icon: <User className="w-4 h-4" /> },
   { key: 'profile', label: '정보 수정', icon: <ChevronRight className="w-4 h-4" /> },
   { key: 'password', label: '비밀번호 변경', icon: <Lock className="w-4 h-4" /> },
+  { key: 'address', label: '배송지 관리', icon: <MapPin className="w-4 h-4" /> },
   { key: 'inquiry', label: '내 문의내역', icon: <ClipboardList className="w-4 h-4" /> },
   { key: 'withdraw', label: '회원 탈퇴', icon: <Trash2 className="w-4 h-4" /> },
 ];
@@ -49,6 +52,15 @@ export default function MyPage() {
   const [withdrawError, setWithdrawError] = useState('');
   const [withdrawLoading, setWithdrawLoading] = useState(false);
 
+  const [addresses, setAddresses] = useState<Address[]>([]);
+  const [addrLoading, setAddrLoading] = useState(false);
+  const [addrError, setAddrError] = useState('');
+  const [addrForm, setAddrForm] = useState<AddressSaveRequest>({
+    recipient: '', phone: '', zipCode: '', address: '', detailAddress: '', isDefault: false,
+  });
+  const [addrFormOpen, setAddrFormOpen] = useState(false);
+  const [addrSaving, setAddrSaving] = useState(false);
+
   const [inquiryList, setInquiryList] = useState<InquiryItem[]>([]);
   const [inquiryLoading, setInquiryLoading] = useState(false);
   const [inquiryError, setInquiryError] = useState('');
@@ -75,12 +87,47 @@ export default function MyPage() {
       .finally(() => setInfoLoading(false));
   }, [navigate]);
 
+  function loadAddresses() {
+    setAddrLoading(true); setAddrError('');
+    fetchAddresses()
+      .then(setAddresses)
+      .catch(e => setAddrError(e instanceof Error ? e.message : '주소를 불러오지 못했습니다.'))
+      .finally(() => setAddrLoading(false));
+  }
+
+  async function handleAddrSave(e: React.FormEvent) {
+    e.preventDefault();
+    setAddrSaving(true);
+    try {
+      await saveAddress(addrForm);
+      setAddrFormOpen(false);
+      setAddrForm({ recipient: '', phone: '', zipCode: '', address: '', detailAddress: '', isDefault: false });
+      loadAddresses();
+    } catch (err: unknown) {
+      setAddrError(err instanceof Error ? err.message : '저장 실패');
+    } finally {
+      setAddrSaving(false);
+    }
+  }
+
+  async function handleAddrDelete(addressNo: number) {
+    if (!confirm('이 배송지를 삭제할까요?')) return;
+    try {
+      await deleteAddress(addressNo);
+      loadAddresses();
+    } catch (err: unknown) {
+      setAddrError(err instanceof Error ? err.message : '삭제 실패');
+    }
+  }
+
   function handleTabChange(t: Tab) {
     setTab(t);
     setProfileMsg(''); setProfileError('');
     setPwMsg(''); setPwError('');
     setWithdrawConfirm(''); setWithdrawError('');
     setOpenInquiry(null);
+    setAddrFormOpen(false); setAddrError('');
+    if (t === 'address') { loadAddresses(); }
     if (t === 'inquiry') {
       const stored = JSON.parse(localStorage.getItem('grmarket_user') ?? '{}');
       const loginId = stored.loginId ?? '';
@@ -349,6 +396,87 @@ export default function MyPage() {
                             )}
                           </div>
                         )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* 배송지 관리 */}
+            {tab === 'address' && (
+              <div>
+                <div className="flex items-center justify-between mb-5">
+                  <h2 className="text-base font-bold text-slate-800">배송지 관리</h2>
+                  <button
+                    onClick={() => setAddrFormOpen(v => !v)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold rounded-lg transition-colors"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> 배송지 추가
+                  </button>
+                </div>
+
+                {addrError && <p className="text-red-500 text-xs bg-red-50 border border-red-200 rounded px-3 py-2 mb-4">{addrError}</p>}
+
+                {/* 추가 폼 */}
+                {addrFormOpen && (
+                  <form onSubmit={handleAddrSave} className="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-4 space-y-3">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-medium text-slate-500 mb-1">수령인 *</label>
+                        <input className={inputCls} placeholder="수령인" required value={addrForm.recipient} onChange={e => setAddrForm(f => ({ ...f, recipient: e.target.value }))} />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-slate-500 mb-1">전화번호 *</label>
+                        <input className={inputCls} placeholder="010-0000-0000" required value={addrForm.phone} onChange={e => setAddrForm(f => ({ ...f, phone: e.target.value }))} />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-xs font-medium text-slate-500 mb-1">우편번호</label>
+                        <input className={inputCls} placeholder="12345" value={addrForm.zipCode} onChange={e => setAddrForm(f => ({ ...f, zipCode: e.target.value }))} />
+                      </div>
+                      <div className="col-span-2">
+                        <label className="block text-xs font-medium text-slate-500 mb-1">주소 *</label>
+                        <input className={inputCls} placeholder="기본 주소" required value={addrForm.address} onChange={e => setAddrForm(f => ({ ...f, address: e.target.value }))} />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-500 mb-1">상세 주소</label>
+                      <input className={inputCls} placeholder="상세 주소 (동/호수 등)" value={addrForm.detailAddress} onChange={e => setAddrForm(f => ({ ...f, detailAddress: e.target.value }))} />
+                    </div>
+                    <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                      <input type="checkbox" checked={addrForm.isDefault} onChange={e => setAddrForm(f => ({ ...f, isDefault: e.target.checked }))} className="accent-sky-500" />
+                      기본 배송지로 설정
+                    </label>
+                    <div className="flex gap-2 pt-1">
+                      <button type="submit" disabled={addrSaving} className="flex-1 py-2 bg-sky-600 text-white text-sm font-bold rounded-lg hover:bg-sky-700 disabled:opacity-50">
+                        {addrSaving ? '저장 중...' : '저장'}
+                      </button>
+                      <button type="button" onClick={() => setAddrFormOpen(false)} className="px-4 py-2 bg-slate-100 text-slate-600 text-sm rounded-lg hover:bg-slate-200">취소</button>
+                    </div>
+                  </form>
+                )}
+
+                {addrLoading ? (
+                  <p className="text-slate-400 text-sm">불러오는 중...</p>
+                ) : addresses.length === 0 ? (
+                  <p className="text-slate-400 text-sm text-center py-10">등록된 배송지가 없습니다.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {addresses.map(addr => (
+                      <div key={addr.addressNo} className={`border rounded-xl p-4 flex items-start gap-3 ${addr.isDefault ? 'border-sky-300 bg-sky-50' : 'border-slate-200'}`}>
+                        <MapPin className={`w-4 h-4 mt-0.5 flex-shrink-0 ${addr.isDefault ? 'text-sky-500' : 'text-slate-400'}`} />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-0.5">
+                            <span className="text-sm font-semibold text-slate-800">{addr.recipient}</span>
+                            {addr.isDefault && <span className="text-xs px-1.5 py-0.5 bg-sky-500 text-white rounded-full font-semibold">기본</span>}
+                          </div>
+                          <p className="text-sm text-slate-600">{addr.address}</p>
+                        </div>
+                        <button onClick={() => handleAddrDelete(addr.addressNo)} className="p-1 text-slate-300 hover:text-red-400 transition-colors">
+                          <X className="w-4 h-4" />
+                        </button>
                       </div>
                     ))}
                   </div>

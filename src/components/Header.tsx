@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { ShoppingCart, Search, Menu, X, User, LogOut, LogIn, ChevronDown, Package, Truck, Shield, ShoppingBag, LayoutGrid } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { fetchCategoryTreeUser } from '../features/category/api/category';
@@ -67,6 +67,16 @@ export default function Header({ cartCount = 0 }: Props) {
     return () => window.removeEventListener('grmarket-auth-change', readUser);
   }, []);
 
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   function handleLogout() {
     localStorage.removeItem('grmarket_user');
     window.dispatchEvent(new Event('grmarket-auth-change'));
@@ -77,6 +87,40 @@ export default function Header({ cartCount = 0 }: Props) {
 
   function handleCartClick() {
     navigate('/cart');
+  }
+
+  function handleSearchChange(value: string) {
+    setSearchQuery(value);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (value.trim().length < 2) {
+      setDropdownResults([]);
+      setDropdownOpen(false);
+      return;
+    }
+    debounceRef.current = setTimeout(async () => {
+      setDropdownLoading(true);
+      try {
+        const page = await fetchProducts({ productName: value.trim(), productStatus: 1, size: 6 });
+        setDropdownResults(page.content);
+        setDropdownOpen(true);
+      } catch {
+        setDropdownResults([]);
+      } finally {
+        setDropdownLoading(false);
+      }
+    }, 300);
+  }
+
+  function handleSearchSubmit() {
+    if (!searchQuery.trim()) return;
+    setDropdownOpen(false);
+    navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+  }
+
+  function handleDropdownItemClick(product: Product) {
+    setDropdownOpen(false);
+    setSearchQuery(product.productName);
+    navigate(`/search?q=${encodeURIComponent(product.productName)}`);
   }
 
   return (
@@ -107,15 +151,56 @@ export default function Header({ cartCount = 0 }: Props) {
           </button>
 
           {/* 검색창 */}
-          <div className="hidden md:flex flex-1 relative">
+          <div className="hidden md:flex flex-1 relative" ref={dropdownRef}>
             <input
               type="text"
+              value={searchQuery}
+              onChange={e => handleSearchChange(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === 'Enter') handleSearchSubmit();
+                if (e.key === 'Escape') setDropdownOpen(false);
+              }}
               placeholder="상품명, 브랜드, 카테고리 검색..."
               className="w-full pl-5 pr-14 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-transparent bg-slate-50"
             />
-            <button className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 bg-sky-500 hover:bg-sky-600 rounded-lg flex items-center justify-center transition-colors">
+            <button
+              onClick={handleSearchSubmit}
+              className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 bg-sky-500 hover:bg-sky-600 rounded-lg flex items-center justify-center transition-colors"
+            >
               <Search className="w-4 h-4 text-white" />
             </button>
+
+            {dropdownOpen && (
+              <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-50 overflow-hidden">
+                {dropdownLoading && (
+                  <div className="px-4 py-3 text-sm text-slate-400">검색 중...</div>
+                )}
+                {!dropdownLoading && dropdownResults.length === 0 && (
+                  <div className="px-4 py-3 text-sm text-slate-400">검색 결과가 없습니다</div>
+                )}
+                {!dropdownLoading && dropdownResults.map(product => (
+                  <button
+                    key={product.productId}
+                    onClick={() => handleDropdownItemClick(product)}
+                    className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 transition-colors text-left"
+                  >
+                    <div className="w-10 h-10 flex-shrink-0 rounded-lg bg-slate-100 overflow-hidden">
+                      {product.productThumbnail ? (
+                        <img src={product.productThumbnail} alt={product.productName} className="w-full h-full object-cover" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-slate-300 text-[10px]">없음</div>
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-slate-800 truncate">{product.productName}</p>
+                      <p className="text-xs text-slate-400">
+                        {product.categoryName ? `${product.categoryName} · ` : ''}₩{product.productPrice.toLocaleString()}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* 우측 액션 */}

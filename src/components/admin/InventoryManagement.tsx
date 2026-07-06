@@ -23,7 +23,7 @@ export default function InventoryManagement() {
   const [error, setError] = useState('');
 
   const [createForm, setCreateForm] = useState<InventoryCreateRequest>({
-    productId: 0, stockQuantity: 0, safetyQuantity: 0, expirationDate: null,
+    productOptionId: 0, stockQuantity: 0, safetyQuantity: 0, expirationDate: null,
   });
   const [updateForm, setUpdateForm] = useState<InventoryUpdateRequest>({
     stockQuantity: 0, safetyQuantity: 0, expirationDate: null, changeType: 'ADJ', note: '',
@@ -68,7 +68,7 @@ export default function InventoryManagement() {
   const handleUpdate = async () => {
     if (!editTarget) return;
     try {
-      await updateInventory(editTarget.productId, updateForm);
+      await updateInventory(editTarget.inventoryId, updateForm);
       setEditTarget(null);
       loadList();
     } catch (e: unknown) { setError(e instanceof Error ? e.message : '오류 발생'); }
@@ -109,7 +109,7 @@ export default function InventoryManagement() {
                   <tr className="bg-slate-50 border-b border-slate-200">
                     <th className="text-left px-4 py-3 text-slate-600 font-semibold">재고 ID</th>
                     <th className="text-left px-4 py-3 text-slate-600 font-semibold">상품명</th>
-                    <th className="text-left px-4 py-3 text-slate-600 font-semibold">상품 ID</th>
+                    <th className="text-left px-4 py-3 text-slate-600 font-semibold">옵션명</th>
                     <th className="text-left px-4 py-3 text-slate-600 font-semibold">재고수량</th>
                     <th className="text-left px-4 py-3 text-slate-600 font-semibold">안전재고</th>
                     <th className="text-left px-4 py-3 text-slate-600 font-semibold">유통기한</th>
@@ -122,7 +122,7 @@ export default function InventoryManagement() {
                     <tr key={inv.inventoryId} className={`border-b border-slate-100 hover:bg-slate-50 ${inv.lowStock ? 'bg-red-50' : ''}`}>
                       <td className="px-4 py-3 text-slate-500">{inv.inventoryId}</td>
                       <td className="px-4 py-3 font-medium text-slate-800">{inv.productName}</td>
-                      <td className="px-4 py-3 text-slate-400 text-xs">{inv.productId}</td>
+                      <td className="px-4 py-3 text-slate-500 text-xs">{inv.optionName ?? '-'}</td>
                       <td className="px-4 py-3 font-semibold text-slate-800">{inv.stockQuantity.toLocaleString()}</td>
                       <td className="px-4 py-3 text-slate-600">{inv.safetyQuantity.toLocaleString()}</td>
                       <td className="px-4 py-3 text-slate-600">{inv.expirationDate ?? '-'}</td>
@@ -155,7 +155,8 @@ export default function InventoryManagement() {
                 <thead>
                   <tr className="bg-slate-50 border-b border-slate-200">
                     <th className="text-left px-4 py-3 text-slate-600 font-semibold">이력 ID</th>
-                    <th className="text-left px-4 py-3 text-slate-600 font-semibold">상품 ID</th>
+                    <th className="text-left px-4 py-3 text-slate-600 font-semibold">상품명</th>
+                    <th className="text-left px-4 py-3 text-slate-600 font-semibold">옵션명</th>
                     <th className="text-left px-4 py-3 text-slate-600 font-semibold">구분</th>
                     <th className="text-left px-4 py-3 text-slate-600 font-semibold">변동수량</th>
                     <th className="text-left px-4 py-3 text-slate-600 font-semibold">변동 전</th>
@@ -168,7 +169,8 @@ export default function InventoryManagement() {
                   {history.map(h => (
                     <tr key={h.historyId} className="border-b border-slate-100 hover:bg-slate-50">
                       <td className="px-4 py-3 text-slate-500">{h.historyId}</td>
-                      <td className="px-4 py-3 text-slate-600">{h.productId}</td>
+                      <td className="px-4 py-3 font-medium text-slate-800">{h.productName}</td>
+                      <td className="px-4 py-3 text-slate-500 text-xs">{h.optionName ?? '-'}</td>
                       <td className="px-4 py-3">
                         <span className={`px-2 py-1 rounded-full text-xs font-semibold ${CHANGE_TYPE_COLOR[h.changeType]}`}>
                           {CHANGE_TYPE_LABEL[h.changeType]}
@@ -182,7 +184,7 @@ export default function InventoryManagement() {
                     </tr>
                   ))}
                   {history.length === 0 && (
-                    <tr><td colSpan={8} className="px-4 py-8 text-center text-slate-400">내역이 없습니다.</td></tr>
+                    <tr><td colSpan={9} className="px-4 py-8 text-center text-slate-400">내역이 없습니다.</td></tr>
                   )}
                 </tbody>
               </table>
@@ -201,7 +203,7 @@ export default function InventoryManagement() {
             </div>
             {error && <p className="text-red-500 text-sm mb-3">{error}</p>}
             <div className="space-y-3">
-              <Field label="상품 ID *"><input type="number" min={1} className="input-base" value={createForm.productId || ''} onChange={e => setCreateForm({...createForm, productId: +e.target.value})} /></Field>
+              <Field label="상품 옵션 ID *"><input type="number" min={1} className="input-base" value={createForm.productOptionId || ''} onChange={e => setCreateForm({...createForm, productOptionId: +e.target.value})} /></Field>
               <div className="grid grid-cols-2 gap-3">
                 <Field label="재고수량"><input type="number" min={0} className="input-base" value={createForm.stockQuantity} onChange={e => setCreateForm({...createForm, stockQuantity: +e.target.value})} /></Field>
                 <Field label="안전재고수량"><input type="number" min={0} className="input-base" value={createForm.safetyQuantity} onChange={e => setCreateForm({...createForm, safetyQuantity: +e.target.value})} /></Field>

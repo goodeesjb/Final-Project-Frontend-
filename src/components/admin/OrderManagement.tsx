@@ -86,7 +86,11 @@ export default function OrderManagement() {
     finally { setLoading(false); }
   }
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    const interval = setInterval(load, 30000);
+    return () => clearInterval(interval);
+  }, []);
 
   async function searchReceipt() {
     const groupNo = receiptInput.trim();
@@ -147,7 +151,10 @@ export default function OrderManagement() {
     <div className="space-y-8">
       {/* 주문 현황 */}
       <div>
-        <h2 className="text-lg font-bold text-slate-800 mb-4">주문 현황</h2>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-bold text-slate-800">주문 현황</h2>
+          <button onClick={load} className="text-sm text-slate-500 hover:text-slate-700 border border-slate-300 px-3 py-1.5 rounded-lg">새로고침</button>
+        </div>
 
         <div className="mb-4 flex flex-wrap gap-3 items-end">
           <div>

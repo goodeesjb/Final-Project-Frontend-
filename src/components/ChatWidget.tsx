@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { MessageCircle, X, Send, Minus } from 'lucide-react';
+import { MessageCircle, X, Send, Minus, PhoneOff } from 'lucide-react';
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import { createChatRoom, getChatMessages, closeChatRoom } from '../api/chat';
@@ -11,6 +11,8 @@ interface Message {
   text: string;
   time: string;
 }
+
+const ROOM_KEY = 'grmarket_chat_room';
 
 function toLocalTime(iso: string) {
   return new Date(iso).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
@@ -25,14 +27,27 @@ function msgFromDto(dto: ChatMsgDto): Message {
   };
 }
 
+function getSavedRoom(): { userKey: string; roomId: number } | null {
+  try {
+    return JSON.parse(localStorage.getItem(ROOM_KEY) ?? 'null');
+  } catch { return null; }
+}
+
+function saveRoom(userKey: string, roomId: number) {
+  localStorage.setItem(ROOM_KEY, JSON.stringify({ userKey, roomId }));
+}
+
+function clearSavedRoom() {
+  localStorage.removeItem(ROOM_KEY);
+}
+
 export default function ChatWidget() {
   const [open, setOpen] = useState(false);
   const [minimized, setMinimized] = useState(false);
-  const [phase, setPhase] = useState<'idle' | 'naming' | 'chatting'>('idle');
-  const [nameInput, setNameInput] = useState('');
+  const [phase, setPhase] = useState<'idle' | 'chatting'>('idle');
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
-  const [unread, setUnread] = useState(0);
+  const [unread, setUnread] = useState(() => Number(localStorage.getItem('grmarket_chat_unread') ?? 0));
 
   const roomIdRef = useRef<number | null>(null);
   const stompRef = useRef<Client | null>(null);
@@ -40,17 +55,37 @@ export default function ChatWidget() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    async function run() {
-      if (open && !minimized) {
-        setUnread(0);
-        setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
-      }
+    if (open && !minimized) {
+      setUnread(0);
+      setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
     }
-    run();
   }, [open, minimized, messages]);
 
   useEffect(() => {
     return () => { stompRef.current?.deactivate(); };
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem('grmarket_chat_unread', String(unread));
+  }, [unread]);
+
+  useEffect(() => {
+    function handleAuthChange() {
+      const { loginId } = getUser();
+      if (!loginId) {
+        stompRef.current?.deactivate();
+        stompRef.current = null;
+        roomIdRef.current = null;
+        setPhase('idle');
+        setMessages([]);
+        setInput('');
+        setUnread(0);
+        setOpen(false);
+        localStorage.removeItem('grmarket_chat_unread');
+      }
+    }
+    window.addEventListener('grmarket-auth-change', handleAuthChange);
+    return () => window.removeEventListener('grmarket-auth-change', handleAuthChange);
   }, []);
 
   function getUser() {
@@ -60,60 +95,87 @@ export default function ChatWidget() {
     } catch { return { loginId: '', name: '' }; }
   }
 
-  async function startChat(userName: string) {
+  function connectStomp(roomId: number) {
+    stompRef.current?.deactivate();
+    const client = new Client({
+      webSocketFactory: () => new SockJS('http://localhost:8080/ws'),
+      reconnectDelay: 5000,
+      onConnect: () => {
+        client.subscribe(`/topic/chat/${roomId}`, frame => {
+          const dto: ChatMsgDto = JSON.parse(frame.body);
+          const msg = msgFromDto(dto);
+          setMessages(prev => {
+            if (prev.some(m => m.id === msg.id)) return prev;
+            return [...prev, msg];
+          });
+          setUnread(n => (open && !minimized) ? n : n + 1);
+        });
+      },
+    });
+    client.activate();
+    stompRef.current = client;
+  }
+
+  async function startChat(userName: string, loginId: string) {
     setPhase('chatting');
     try {
-      const { loginId } = getUser();
-      const room = await createChatRoom({ userName, loginId: loginId || undefined });
+      const room = await createChatRoom({ userName, loginId });
       roomIdRef.current = room.roomId;
-
+      saveRoom(loginId, room.roomId);
       const history = await getChatMessages(room.roomId);
       setMessages(history.map(msgFromDto));
-
-      const client = new Client({
-        webSocketFactory: () => new SockJS('http://localhost:8080/ws'),
-        reconnectDelay: 5000,
-        onConnect: () => {
-          client.subscribe(`/topic/chat/${room.roomId}`, frame => {
-            const dto: ChatMsgDto = JSON.parse(frame.body);
-            const msg = msgFromDto(dto);
-            setMessages(prev => {
-              if (prev.some(m => m.id === msg.id)) return prev;
-              return [...prev, msg];
-            });
-            setUnread(n => (open && !minimized) ? n : n + 1);
-          });
-        },
-      });
-      client.activate();
-      stompRef.current = client;
+      connectStomp(room.roomId);
     } catch {
       setPhase('idle');
     }
   }
 
-  function handleOpen() {
+  async function handleOpen() {
     setOpen(true);
     setMinimized(false);
     setUnread(0);
+
     if (phase === 'idle') {
-      const { name } = getUser();
-      if (name) {
-        startChat(name);
+      const { name, loginId } = getUser();
+
+      if (!loginId) return; // 미로그인: 위젯만 열림 (로그인 안내 표시)
+
+      const saved = getSavedRoom();
+      if (saved && saved.userKey === loginId) {
+        setPhase('chatting');
+        try {
+          const history = await getChatMessages(saved.roomId);
+          roomIdRef.current = saved.roomId;
+          setMessages(history.map(msgFromDto));
+          connectStomp(saved.roomId);
+        } catch {
+          clearSavedRoom();
+          roomIdRef.current = null;
+          setMessages([]);
+          startChat(name || loginId, loginId);
+        }
       } else {
-        setPhase('naming');
+        startChat(name || loginId, loginId);
       }
     }
+
     setTimeout(() => inputRef.current?.focus(), 100);
   }
 
-  async function handleClose() {
+  // X 버튼: 위젯만 숨김, 세션 유지
+  function handleClose() {
+    setOpen(false);
+  }
+
+  // 상담 종료: 세션 완전 종료
+  async function handleEndSession() {
     if (roomIdRef.current !== null) {
       try { await closeChatRoom(roomIdRef.current); } catch { /* ignore */ }
     }
     stompRef.current?.deactivate();
     stompRef.current = null;
     roomIdRef.current = null;
+    clearSavedRoom();
     setPhase('idle');
     setMessages([]);
     setInput('');
@@ -151,6 +213,15 @@ export default function ChatWidget() {
               </div>
             </div>
             <div className="flex items-center gap-1">
+              {phase === 'chatting' && (
+                <button
+                  onClick={handleEndSession}
+                  className="w-6 h-6 flex items-center justify-center text-red-200 hover:text-red-100 hover:bg-white/20 rounded-md transition-colors"
+                  title="상담 종료"
+                >
+                  <PhoneOff className="w-3.5 h-3.5" />
+                </button>
+              )}
               <button onClick={() => setMinimized(v => !v)} className="w-6 h-6 flex items-center justify-center text-white/80 hover:text-white hover:bg-white/20 rounded-md transition-colors">
                 <Minus className="w-3.5 h-3.5" />
               </button>
@@ -162,33 +233,17 @@ export default function ChatWidget() {
 
           {!minimized && (
             <>
-              {/* 이름 입력 단계 */}
-              {phase === 'naming' && (
-                <div className="flex-1 flex flex-col items-center justify-center px-6 gap-4">
-                  <p className="text-sm font-semibold text-slate-700 text-center">채팅을 시작하기 전에<br />이름을 입력해 주세요</p>
-                  <input
-                    ref={inputRef}
-                    type="text"
-                    placeholder="이름"
-                    value={nameInput}
-                    onChange={e => setNameInput(e.target.value)}
-                    onKeyDown={e => { if (e.key === 'Enter' && nameInput.trim()) startChat(nameInput.trim()); }}
-                    className="w-full text-sm border border-slate-300 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-sky-400"
-                  />
-                  <button
-                    onClick={() => { if (nameInput.trim()) startChat(nameInput.trim()); }}
-                    disabled={!nameInput.trim()}
-                    className="w-full py-2.5 bg-sky-600 text-white text-sm font-bold rounded-xl hover:bg-sky-700 disabled:opacity-50"
-                  >
-                    채팅 시작하기
-                  </button>
-                </div>
-              )}
-
-              {/* 연결 중 */}
+              {/* 미로그인 or 연결 중 */}
               {phase === 'idle' && (
-                <div className="flex-1 flex items-center justify-center">
-                  <p className="text-xs text-slate-400">연결 중...</p>
+                <div className="flex-1 flex flex-col items-center justify-center px-6 gap-3">
+                  {!getUser().loginId ? (
+                    <>
+                      <p className="text-sm font-semibold text-slate-700 text-center">로그인 후<br />채팅 상담을 이용할 수 있습니다</p>
+                      <p className="text-xs text-slate-400 text-center">회원 전용 서비스입니다</p>
+                    </>
+                  ) : (
+                    <p className="text-xs text-slate-400">연결 중...</p>
+                  )}
                 </div>
               )}
 
