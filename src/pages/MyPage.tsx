@@ -71,18 +71,18 @@ export default function MyPage() {
     if (!stored) { navigate('/login'); return; }
 
     userApi.getMyInfo()
-      .then(data => {
+      .then((data: any) => { // 🚨 any로 잠시 풀어줘서 에러 끄기
         if (data) {
           setUserInfo(data);
+          // 🚨 email이나 phone이 null일 때를 대비해 기본값 '' 세팅
           setProfileForm({ email: data.email ?? '', phone: data.phone ?? '' });
         } else {
-          const stored = JSON.parse(localStorage.getItem('grmarket_user') ?? '{}');
-          setUserInfo({ loginId: stored.loginId ?? '', name: stored.name ?? '', email: null, phone: null, createdAt: '' });
+          const storedData = JSON.parse(localStorage.getItem('grmarket_user') ?? '{}');
+          setUserInfo({ loginId: storedData.loginId ?? '', name: storedData.name ?? '', email: null, phone: null, createdAt: '' });
         }
       })
-      .catch(() => {
-        const stored = JSON.parse(localStorage.getItem('grmarket_user') ?? '{}');
-        setUserInfo({ loginId: stored.loginId ?? '', name: stored.name ?? '', email: null, phone: null, createdAt: '' });
+      .catch((err) => {
+        console.error("데이터 로딩 실패:", err);
       })
       .finally(() => setInfoLoading(false));
   }, [navigate]);

@@ -24,6 +24,9 @@ export default function LoginPage() {
   const [joinError, setJoinError] = useState('');
   const [joinLoading, setJoinLoading] = useState(false);
 
+  const [idCheckMsg, setIdCheckMsg] = useState({ text: '', isError: false });
+  const [emailCheckMsg, setEmailCheckMsg] = useState({ text: '', isError: false });  
+
   const [findIdForm, setFindIdForm] = useState({ name: '', email: '' });
   const [findIdResult, setFindIdResult] = useState('');
   const [findIdError, setFindIdError] = useState('');
@@ -37,6 +40,53 @@ export default function LoginPage() {
   useEffect(() => {
     if (localStorage.getItem('grmarket_user')) navigate('/');
   }, [navigate]);
+
+  // 💡 [추가] 아이디 실시간 중복 검사 (0.5초 딜레이)
+  useEffect(() => {
+    if (joinForm.loginId.length < 4) {
+      setIdCheckMsg({ text: '', isError: false });
+      return;
+    }
+    // 0.5초 동안 추가 입력이 없으면 백엔드에 쏨!
+    const timer = setTimeout(async () => {
+      try {
+        // authApi.checkId 는 프론트엔드 API 파일에 새로 만들어야 함!
+        const isDuplicate = await authApi.checkId(joinForm.loginId);
+        if (isDuplicate) {
+          setIdCheckMsg({ text: '이미 사용 중인 아이디입니다.', isError: true });
+        } else {
+          setIdCheckMsg({ text: '사용 가능한 아이디입니다.', isError: false });
+        }
+      } catch (e) {
+        setIdCheckMsg({ text: '검사 중 오류가 발생했습니다.', isError: true });
+      }
+    }, 500);
+
+    return () => clearTimeout(timer); // 타자를 계속 치면 기존 타이머 취소
+  }, [joinForm.loginId]);
+
+  // 💡 [추가] 이메일 실시간 중복 검사 (0.5초 딜레이)
+  useEffect(() => {
+    // 이메일 형식이 대충 맞을 때만 검사
+    if (!joinForm.email.includes('@')) {
+      setEmailCheckMsg({ text: '', isError: false });
+      return;
+    }
+    const timer = setTimeout(async () => {
+      try {
+        const isDuplicate = await authApi.checkEmail(joinForm.email);
+        if (isDuplicate) {
+          setEmailCheckMsg({ text: '이미 가입된 이메일입니다.', isError: true });
+        } else {
+          setEmailCheckMsg({ text: '사용 가능한 이메일입니다.', isError: false });
+        }
+      } catch (e) {
+        setEmailCheckMsg({ text: '검사 중 오류가 발생했습니다.', isError: true });
+      }
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [joinForm.email]);
 
   function closeModal() {
     setModal(null);
@@ -243,6 +293,17 @@ export default function LoginPage() {
                       className={inputCls}
                       required={label.includes('*')}
                     />
+                {/* 💡 [추가] 실시간 메시지 출력 부분 */}
+                {key === 'loginId' && idCheckMsg.text && (
+                  <p className={`text-xs mt-1 ${idCheckMsg.isError ? 'text-red-500' : 'text-emerald-500'}`}>
+                    {idCheckMsg.text}
+                  </p>
+                )}
+                {key === 'email' && emailCheckMsg.text && (
+                  <p className={`text-xs mt-1 ${emailCheckMsg.isError ? 'text-red-500' : 'text-emerald-500'}`}>
+                    {emailCheckMsg.text}
+                  </p>
+                )}
                   </div>
                 ))}
 

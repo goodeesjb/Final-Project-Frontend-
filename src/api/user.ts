@@ -1,20 +1,32 @@
 const BASE = '/api/users';
 
+const getHeaders = () => {
+  const token = localStorage.getItem('token');
+  return {
+    'Content-Type': 'application/json',
+    'Authorization': token ? `Bearer ${token}` : ''
+  };
+};
+
+// 🚨 email/phone이 null일 수 있음을 확실히 명시
 export interface UserInfo {
   loginId: string;
   name: string;
   email: string | null;
   phone: string | null;
   createdAt: string;
-  role?: string;
 }
 
 export async function getMyInfo(): Promise<UserInfo | null> {
-  const res = await fetch(`${BASE}/me`);
+  const res = await fetch(`${BASE}/me`, {
+    headers: {
+      'Authorization': `Bearer ${localStorage.getItem('token')}`
+    }
+  });
   if (!res.ok) throw new Error('내 정보를 불러오지 못했습니다.');
-  const text = await res.text();
-  if (!text.trim() || text.trim() === 'null') return null;
-  return JSON.parse(text) as UserInfo;
+  
+  const json = await res.json();
+  return json.data as UserInfo; // 🚨 알맹이(data)만 뽑아서 리턴!
 }
 
 export async function updateProfile(data: { email: string; phone: string }): Promise<void> {
