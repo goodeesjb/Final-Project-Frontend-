@@ -1,0 +1,93 @@
+.banner-slider {
+  position: relative;
+  width: 100%;
+  background: #1a1a2e;
+  overflow: hidden;
+}
+
+.banner-link {
+  display: block;
+}
+
+.banner-img {
+  width: 100%;
+  aspect-ratio: 16 / 5;
+  object-fit: cover;
+  display: block;
+}
+
+.banner-placeholder {
+  width: 100%;
+  aspect-ratio: 16 / 5;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 16px;
+}
+
+.banner-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.35);
+  border: none;
+  color: #fff;
+  font-size: 32px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+  z-index: 2;
+}
+
+.banner-btn:hover {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.banner-prev { left: 16px; }
+.banner-next { right: 16px; }
+
+.banner-dots {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  z-index: 2;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.2s, width 0.2s;
+}
+
+.dot.active {
+  background: #fff;
+  width: 24px;
+  border-radius: 4px;
+}
+
+.banner-counter {
+  position: absolute;
+  bottom: 14px;
+  right: 16px;
+  background: rgba(0, 0, 0, 0.4);
+  color: #fff;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  z-index: 2;
+}
