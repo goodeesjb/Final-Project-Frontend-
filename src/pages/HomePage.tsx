@@ -5,6 +5,7 @@ import type { Popup, Banner, Product, Category } from "@/types";
 import { fetchActivePopups } from "@/features/popup/api/popup";
 import { fetchActiveBanners } from "@/features/banner/api/banner";
 import { fetchProducts } from "@/api/product";
+import { fetchReviewSummary } from "@/features/product/api/review";
 import { fetchCategoryTreeUser } from "@/features/category/api/category";
 import PopupModal from "@/features/popup/components/PopupModal";
 import BannerSlider from "@/features/banner/components/BannerSlider";
@@ -19,6 +20,8 @@ export default function Home() {
   const [, navigate] = useLocation();
   const [wishlist, setWishlist] = useState<number[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('전체');
+  const [selectedSubCategory, setSelectedSubCategory] = useState<string | null>(null);
+  const [reviewSummaries, setReviewSummaries] = useState<Record<number, { totalCount: number; averageRating: number }>>({});
   const [popups, setPopups] = useState<Popup[]>([]);
   const [banners, setBanners] = useState<Banner[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -38,16 +41,34 @@ export default function Home() {
       const code = Number(params.get('category'));
       if (code) {
         const parent = cats.find(cat => cat.subCategory?.some(sub => sub.categoryCode === code));
-        if (parent) setSelectedCategory(parent.categoryName);
+        if (parent) {
+          setSelectedCategory(parent.categoryName);
+          const sub = parent.subCategory?.find(s => s.categoryCode === code);
+          if (sub) setSelectedSubCategory(sub.categoryName);
+        }
       }
     }).catch(() => {});
   }, []);
 
+  useEffect(() => {
+    if (products.length === 0) return;
+    Promise.allSettled(products.map(p => fetchReviewSummary(p.productId).then(s => ({ id: p.productId, s }))))
+      .then(results => {
+        const map: Record<number, { totalCount: number; averageRating: number }> = {};
+        for (const r of results) {
+          if (r.status === 'fulfilled') map[r.value.id] = r.value.s;
+        }
+        setReviewSummaries(map);
+      });
+  }, [products]);
+
+  const activeCat = apiCategories.find(c => c.categoryName === selectedCategory);
+
   const filteredProducts = selectedCategory === '전체'
     ? products
     : products.filter(p => {
-        const cat = apiCategories.find(c => c.categoryName === selectedCategory);
-        const subNames = cat?.subCategory?.map(s => s.categoryName) ?? [];
+        if (selectedSubCategory) return p.categoryName === selectedSubCategory;
+        const subNames = activeCat?.subCategory?.map(s => s.categoryName) ?? [];
         return p.categoryName === selectedCategory || subNames.includes(p.categoryName ?? '');
       });
 
@@ -78,11 +99,11 @@ export default function Home() {
             <h2 className="text-xl md:text-3xl font-bold text-slate-800">상품 목록</h2>
           </div>
 
-          {/* 카테고리 탭 */}
-          <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none mb-6">
+          {/* 대분류 탭 */}
+          <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none mb-2">
             <button
               type="button"
-              onClick={() => setSelectedCategory('전체')}
+              onClick={() => { setSelectedCategory('전체'); setSelectedSubCategory(null); }}
               className={`px-4 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap border transition-colors
                 ${selectedCategory === '전체'
                   ? 'bg-sky-500 text-white border-sky-500'
@@ -95,7 +116,7 @@ export default function Home() {
               <button
                 key={cat.categoryCode}
                 type="button"
-                onClick={() => setSelectedCategory(cat.categoryName)}
+                onClick={() => { setSelectedCategory(cat.categoryName); setSelectedSubCategory(null); }}
                 className={`px-4 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap border transition-colors
                   ${selectedCategory === cat.categoryName
                     ? 'bg-sky-500 text-white border-sky-500'
@@ -106,6 +127,38 @@ export default function Home() {
               </button>
             ))}
           </div>
+
+          {/* 중분류 탭 */}
+          {activeCat && activeCat.subCategory && activeCat.subCategory.length > 0 && (
+            <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none mb-6">
+              <button
+                type="button"
+                onClick={() => setSelectedSubCategory(null)}
+                className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap border transition-colors
+                  ${selectedSubCategory === null
+                    ? 'bg-slate-700 text-white border-slate-700'
+                    : 'bg-white text-slate-500 border-slate-200 hover:border-slate-400 hover:text-slate-700'
+                  }`}
+              >
+                전체
+              </button>
+              {activeCat.subCategory.map(sub => (
+                <button
+                  key={sub.categoryCode}
+                  type="button"
+                  onClick={() => setSelectedSubCategory(sub.categoryName)}
+                  className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap border transition-colors
+                    ${selectedSubCategory === sub.categoryName
+                      ? 'bg-slate-700 text-white border-slate-700'
+                      : 'bg-white text-slate-500 border-slate-200 hover:border-slate-400 hover:text-slate-700'
+                    }`}
+                >
+                  {sub.categoryName}
+                </button>
+              ))}
+            </div>
+          )}
+          {(!activeCat || !activeCat.subCategory || activeCat.subCategory.length === 0) && <div className="mb-2" />}
 
           {/* 상품 그리드 */}
           {productsLoading ? (
@@ -142,18 +195,32 @@ export default function Home() {
                     >
                       <Heart className={`w-4 h-4 md:w-5 md:h-5 ${wishlist.includes(product.productId) ? 'fill-red-500 text-red-500' : 'text-slate-400'}`} />
                     </button>
+                    {product.type === 'REFRIGERATED' && (
+                      <div className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded text-[10px] font-bold text-white bg-sky-500">냉장</div>
+                    )}
+                    {product.type === 'FROZEN' && (
+                      <div className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded text-[10px] font-bold text-white bg-indigo-600">냉동</div>
+                    )}
                   </div>
                   <div className="flex-1 p-3 md:p-4 flex flex-col">
                     <h3 className="font-semibold text-slate-800 mb-1 md:mb-2 line-clamp-2 text-sm md:text-base">{product.productName}</h3>
                     {product.vendorName && (
                       <p className="text-xs text-slate-400 mb-1">{product.vendorName}</p>
                     )}
-                    <div className="flex items-center gap-1 mb-2 md:mb-3">
-                      <div className="flex items-center gap-0.5">
-                        {[...Array(5)].map((_, i) => (
-                          <Star key={i} className="w-3 h-3 md:w-3.5 md:h-3.5 text-slate-300" />
-                        ))}
-                      </div>
+                    <div className="flex items-center gap-1 mb-2 md:mb-3 min-h-[20px]">
+                      {reviewSummaries[product.productId]?.totalCount > 0 ? (
+                        <>
+                          <Star className="w-3 h-3 fill-amber-400 text-amber-400 shrink-0" />
+                          <span className="text-xs font-semibold text-slate-700">
+                            {reviewSummaries[product.productId].averageRating.toFixed(1)}
+                          </span>
+                          <span className="text-xs text-slate-400">
+                            ({reviewSummaries[product.productId].totalCount})
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-xs text-slate-300">리뷰 없음</span>
+                      )}
                     </div>
                     <div className="mb-3 md:mb-4">
                       <span className="text-base md:text-lg font-bold text-slate-800">₩{product.productPrice.toLocaleString()}</span>

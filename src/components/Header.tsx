@@ -133,7 +133,7 @@ export default function Header({ cartCount = 0 }: Props) {
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center gap-6">
           {/* 로고 */}
           <button
-            onClick={() => navigate('/')}
+            onClick={() => { window.location.href = '/'; }}
             className="flex items-center gap-2.5 flex-shrink-0 hover:opacity-80 transition-opacity"
           >
             <div className="w-9 h-9 bg-gradient-to-br from-emerald-400 to-sky-500 rounded-xl flex items-center justify-center shadow-sm">
