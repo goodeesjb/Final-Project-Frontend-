@@ -2,10 +2,10 @@ import { useState, useEffect } from 'react';
 import { ChevronDown, ChevronUp, MessageSquare, Phone, Mail, Clock, ClipboardList } from 'lucide-react';
 import { useLocation } from 'wouter';
 import Header from '../components/Header';
-import { createInquiry, getMyInquiries } from '../api/inquiry';
-import type { InquiryItem } from '../api/inquiry';
-import { getFaqs } from '../api/faq';
-import type { FaqDto } from '../api/faq';
+import { createInquiry, getMyInquiries } from '@/features/inquiry/api/inquiry';
+import type { InquiryItem } from '@/features/inquiry/api/inquiry';
+import { getFaqs } from '@/features/faq/api/faq';
+import type { FaqDto } from '@/features/faq/api/faq';
 
 const INQUIRY_TYPES = ['배송 문의', '상품 문의', '결제 / 환불 문의', '교환 / 반품', '회원 / 계정 문의', '기타'];
 

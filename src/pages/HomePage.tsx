@@ -1,26 +1,29 @@
 import { Heart, Star, Truck, Clock, Shield } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import type { Popup, Banner, Product } from "@/types";
-import { fetchActivePopups } from "@/api/popup";
-import { fetchActiveBanners } from "@/api/banner";
+import type { Popup, Banner, Product, Category } from "@/types";
+import { fetchActivePopups } from "@/features/popup/api/popup";
+import { fetchActiveBanners } from "@/features/banner/api/banner";
 import { fetchProducts } from "@/api/product";
-import PopupModal from "@/components/PopupModal";
-import BannerSlider from "@/components/BannerSlider";
+import { fetchCategoryTreeUser } from "@/features/category/api/category";
+import PopupModal from "@/features/popup/components/PopupModal";
+import BannerSlider from "@/features/banner/components/BannerSlider";
 import Header from "@/components/Header";
 import AddToCartButton from "@/components/cart/AddToCartButton";
 import StockOverlay from "@/components/cart/StockOverlay";
 import { getImageUrl } from '@/core/utils/image';
 
+
 export default function Home() {
   const [cartCount, setCartCount] = useState(0);
   const [, navigate] = useLocation();
   const [wishlist, setWishlist] = useState<number[]>([]);
-  const [bestTab, setBestTab] = useState('전체');
+  const [selectedCategory, setSelectedCategory] = useState('전체');
   const [popups, setPopups] = useState<Popup[]>([]);
   const [banners, setBanners] = useState<Banner[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [productsLoading, setProductsLoading] = useState(true);
+  const [apiCategories, setApiCategories] = useState<Category[]>([]);
 
   useEffect(() => {
     fetchActivePopups().then(setPopups);
@@ -29,10 +32,24 @@ export default function Home() {
       .then(page => setProducts(page.content.filter(p => p.status === 'SALE')))
       .catch(() => setProducts([]))
       .finally(() => setProductsLoading(false));
+    fetchCategoryTreeUser().then(cats => {
+      setApiCategories(cats);
+      const params = new URLSearchParams(window.location.search);
+      const code = Number(params.get('category'));
+      if (code) {
+        const parent = cats.find(cat => cat.subCategory?.some(sub => sub.categoryCode === code));
+        if (parent) setSelectedCategory(parent.categoryName);
+      }
+    }).catch(() => {});
   }, []);
 
-  const categories = ['전체', ...Array.from(new Set(products.map(p => p.categoryName).filter(Boolean) as string[]))];
-  const filteredProducts = bestTab === '전체' ? products : products.filter(p => p.categoryName === bestTab);
+  const filteredProducts = selectedCategory === '전체'
+    ? products
+    : products.filter(p => {
+        const cat = apiCategories.find(c => c.categoryName === selectedCategory);
+        const subNames = cat?.subCategory?.map(s => s.categoryName) ?? [];
+        return p.categoryName === selectedCategory || subNames.includes(p.categoryName ?? '');
+      });
 
   const handleToggleWishlist = (productId: number) => {
     setWishlist(prev =>
@@ -63,18 +80,29 @@ export default function Home() {
 
           {/* 카테고리 탭 */}
           <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none mb-6">
-            {categories.map(tab => (
+            <button
+              type="button"
+              onClick={() => setSelectedCategory('전체')}
+              className={`px-4 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap border transition-colors
+                ${selectedCategory === '전체'
+                  ? 'bg-sky-500 text-white border-sky-500'
+                  : 'bg-white text-slate-600 border-slate-200 hover:border-sky-300 hover:text-sky-600'
+                }`}
+            >
+              전체
+            </button>
+            {apiCategories.map(cat => (
               <button
-                key={tab}
+                key={cat.categoryCode}
                 type="button"
-                onClick={() => setBestTab(tab)}
+                onClick={() => setSelectedCategory(cat.categoryName)}
                 className={`px-4 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap border transition-colors
-                  ${bestTab === tab
+                  ${selectedCategory === cat.categoryName
                     ? 'bg-sky-500 text-white border-sky-500'
                     : 'bg-white text-slate-600 border-slate-200 hover:border-sky-300 hover:text-sky-600'
                   }`}
               >
-                {tab}
+                {cat.categoryName}
               </button>
             ))}
           </div>
@@ -183,33 +211,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Special Offers */}
-      <section className="bg-white border-b border-border">
-        <div className="container py-8 md:py-16">
-          <h2 className="text-xl md:text-3xl font-bold text-slate-800 mb-6 md:mb-8">오늘의 특가</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-            <div className="relative h-48 md:h-64 rounded-lg overflow-hidden bg-gradient-to-br from-sky-400 to-sky-600 flex items-center justify-center p-6 md:p-8 hover:shadow-lg transition-shadow duration-150 cursor-pointer group">
-              <div className="text-white text-center group-hover:scale-105 transition-transform duration-300">
-                <p className="text-base md:text-lg font-semibold mb-2">신선 채소 세트</p>
-                <p className="text-3xl md:text-4xl font-bold mb-2">50% OFF</p>
-                <p className="text-xs md:text-sm opacity-90">오늘 자정까지만 유효</p>
-              </div>
-            </div>
-            <div className="relative h-48 md:h-64 rounded-lg overflow-hidden bg-gradient-to-br from-indigo-400 to-indigo-600 flex items-center justify-center p-6 md:p-8 hover:shadow-lg transition-shadow duration-150 cursor-pointer group">
-              <div className="text-white text-center group-hover:scale-105 transition-transform duration-300">
-                <p className="text-base md:text-lg font-semibold mb-2">프리미엄 유제품</p>
-                <p className="text-3xl md:text-4xl font-bold mb-2">30% OFF</p>
-                <p className="text-xs md:text-sm opacity-90">신규 회원 한정</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Footer */}
       <footer className="bg-slate-800 text-white">
         <div className="container py-8 md:py-12">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 mb-6 md:mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 md:gap-8 mb-6 md:mb-8">
             <div>
               <h4 className="font-bold mb-3 md:mb-4 text-sm md:text-base">그냥마켓</h4>
               <p className="text-xs md:text-sm text-slate-300">신선함과 품질을 약속하는 프리미엄 쇼핑몰</p>
@@ -217,27 +222,8 @@ export default function Home() {
             <div>
               <h4 className="font-bold mb-3 md:mb-4 text-sm md:text-base">고객 서비스</h4>
               <ul className="space-y-1 md:space-y-2 text-xs md:text-sm text-slate-300">
-                <li><a href="#" className="hover:text-white transition-colors">자주 묻는 질문</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">배송 안내</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">반품 정책</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">1:1 문의</a></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-bold mb-3 md:mb-4 text-sm md:text-base">회사</h4>
-              <ul className="space-y-1 md:space-y-2 text-xs md:text-sm text-slate-300">
-                <li><a href="#" className="hover:text-white transition-colors">회사 소개</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">채용 정보</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">뉴스</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">파트너십</a></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-bold mb-3 md:mb-4 text-sm md:text-base">법적</h4>
-              <ul className="space-y-1 md:space-y-2 text-xs md:text-sm text-slate-300">
-                <li><a href="#" className="hover:text-white transition-colors">이용약관</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">개인정보 보호</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">쿠키 정책</a></li>
+                <li><a href="/customer-service" className="hover:text-white transition-colors">자주 묻는 질문</a></li>
+                <li><a href="/customer-service" className="hover:text-white transition-colors">1:1 문의</a></li>
               </ul>
             </div>
           </div>

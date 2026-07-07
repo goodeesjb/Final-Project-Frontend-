@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { TrendingUp, ShoppingCart, AlertTriangle, MessageSquare, RefreshCw } from 'lucide-react';
 import { fetchOrderList } from '@/api/order';
 import { fetchInventoryList } from '@/features/inventory/api/inventory';
-import { getInquiries } from '@/api/inquiry';
+import { getInquiries } from '@/features/inquiry/api/inquiry';
 import type { OrderListDto, Inventory } from '@/types';
-import type { InquiryItem } from '@/api/inquiry';
+import type { InquiryItem } from '@/features/inquiry/api/inquiry';
 
 const ORDER_STATUS_LABELS: Record<string, string> = {
   PENDING: '결제 대기',

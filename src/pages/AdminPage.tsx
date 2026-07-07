@@ -1,17 +1,17 @@
  import { useState } from 'react';
 import { Image, Layers, LayoutDashboard, Home, Menu, X, Tag, Building2, List, ShoppingCart, Package, Truck, RotateCcw, PieChart, ShoppingBag, MessageCircle, HeadphonesIcon, Users, type LucideIcon } from 'lucide-react';
 import { useLocation } from 'wouter';
-import BannerManagement from '@/components/admin/BannerManagement';
-import PopupManagement from '@/components/admin/PopupManagement';
+import BannerManagement from '@/features/banner/components/BannerManagement';
+import PopupManagement from '@/features/popup/components/PopupManagement';
 import { CategoryConsole } from '@/features/category/components/CategoryConsole';
 import AdminInventoryPage from '@/pages/admin/AdminInventoryPage';
 import OrderManagement from '@/components/admin/OrderManagement';
 import DeliveryManagement from '@/components/admin/DeliveryManagement';
 import RefundManagement from '@/components/admin/RefundManagement';
 import Dashboard from '@/components/admin/Dashboard';
-import ChatManagement from '@/components/admin/ChatManagement';
-import InquiryManagement from '@/components/admin/InquiryManagement';
-import FaqManagement from '@/components/admin/FaqManagement';
+import ChatManagement from '@/features/chat/components/ChatManagement';
+import InquiryManagement from '@/features/inquiry/components/InquiryManagement';
+import FaqManagement from '@/features/faq/components/FaqManagement';
 
 // 방금 만든 UserManagement 컴포넌트 불러오기
 import UserManagement from '@/components/admin/UserManagement';

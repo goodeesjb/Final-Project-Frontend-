@@ -10,7 +10,7 @@ import LoginPage from './pages/LoginPage';
 import MyPage from './pages/MyPage';
 import CustomerServicePage from './pages/CustomerServicePage';
 import SearchPage from './pages/SearchPage';
-import ChatWidget from './components/ChatWidget';
+import ChatWidget from './features/chat/components/ChatWidget';
 import { CategoryConsole } from './features/category/components/CategoryConsole';
 import AdminInventoryPage from './pages/admin/AdminInventoryPage';
 import { ProductDetailPage } from './features/product/components/ProductDetailPage';

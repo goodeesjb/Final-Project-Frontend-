@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Search, X, User, Clock, Shield, AlertCircle } from 'lucide-react';
-import { fetchWithAuth } from '../../api/apiClient';
+import { fetchWithAuth } from '@/api/apiClient';
 
 // --- Types ---
 interface AdminUserListDto {

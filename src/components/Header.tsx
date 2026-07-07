@@ -18,24 +18,6 @@ interface Props {
   cartCount?: number;
 }
 
-const NAV_LINKS = [
-  { label: '베스트', href: '#best' },
-  { label: '특가', href: '#sale' },
-  { label: '신상품', href: '#new' },
-  { label: '브랜드', href: '#brand' },
-];
-
-const CATEGORIES = [
-  { id: 1, name: '채소', icon: '🥬' },
-  { id: 2, name: '과일', icon: '🍎' },
-  { id: 3, name: '유제품', icon: '🥛' },
-  { id: 4, name: '육류', icon: '🥩' },
-  { id: 5, name: '해산물', icon: '🦐' },
-  { id: 6, name: '베이커리', icon: '🥐' },
-  { id: 7, name: '음료', icon: '🧃' },
-  { id: 8, name: '간식', icon: '🍪' },
-];
-
 export default function Header({ cartCount = 0 }: Props) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -322,7 +304,7 @@ export default function Header({ cartCount = 0 }: Props) {
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex items-center gap-1">
             {/* 카테고리 드롭다운 래퍼 */}
-            <div 
+            <div
               className="relative"
               onMouseEnter={() => setCategoryOpen(true)}
               onMouseLeave={() => setCategoryOpen(false)}
@@ -344,19 +326,6 @@ export default function Header({ cartCount = 0 }: Props) {
               <CategoryDropdown isOpen={categoryOpen} onClose={() => setCategoryOpen(false)} />
             </div>
 
-            <div className="w-px h-5 bg-slate-200 mx-1" />
-
-            {NAV_LINKS.map(link => (
-              <a
-                key={link.label}
-                href={link.href}
-                className="px-4 py-3 text-sm font-medium text-slate-600 hover:text-sky-600 hover:bg-sky-50 transition-colors border-b-2 border-transparent hover:border-sky-500"
-              >
-                {link.label}
-              </a>
-            ))}
-            <span className="ml-2 px-2.5 py-0.5 bg-red-500 text-white text-xs font-bold rounded-full">SALE</span>
-
             <button
               onClick={() => navigate('/customer-service')}
               className="ml-auto px-4 py-3 text-sm font-medium text-slate-500 hover:text-sky-600 hover:bg-sky-50 transition-colors border-b-2 border-transparent hover:border-sky-500 flex-shrink-0"
@@ -371,17 +340,7 @@ export default function Header({ cartCount = 0 }: Props) {
       {mobileOpen && (
         <div className="md:hidden bg-white border-t border-slate-100 shadow-lg">
           <div className="px-4 py-3 space-y-1">
-            {NAV_LINKS.map(link => (
-              <a
-                key={link.label}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className="block px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-sky-50 hover:text-sky-600 rounded-lg transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
-            <div className="border-t border-slate-100 pt-2 mt-2 space-y-1">
+            <div className="space-y-1">
               {user ? (
                 <>
                   <div className="px-4 py-2 text-xs text-slate-400">
