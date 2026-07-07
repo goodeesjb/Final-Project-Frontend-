@@ -10,11 +10,10 @@ import {
   createProductOption,
   updateProductOption,
   deleteProductOption
-} from '../../api/product';
-import { searchTags } from '../../api/tag';
-import { fetchCategoryList } from '../../api/category';
-import { fetchVendorList } from '../../api/vendor';
-
+} from '../../api/dump/product';
+import { searchTags } from '../../api/dump/tag';
+import { fetchCategoryList } from '../../features/category/api/category';
+import { fetchVendorList } from '../../features/vendor/api/vendor';
 
 export default function ProductTest() {
   const [result, setResult] = useState<string>('대기 중...');
@@ -176,6 +175,7 @@ export default function ProductTest() {
   const handleCreateProduct = async () => {
     if (!productName.trim()) return alert('상품명을 입력하세요.');
     if (!productPrice.trim()) return alert('가격을 입력하세요.');
+    if (!repOptionName.trim()) return alert('대표 옵션명은 필수입니다.');
 
     setResult('상품 등록 중...');
 
@@ -188,7 +188,7 @@ export default function ProductTest() {
       categoryCode: categoryCode ? Number(categoryCode) : null,
       vendorId: vendorId ? Number(vendorId) : null,
       tagNames,
-      optionName: repOptionName.trim() || '기본 옵션',
+      optionName: repOptionName,
       additionalPrice: Number(repAdditionalPrice),
       isPromotion: repIsPromotion
     };
@@ -207,6 +207,7 @@ export default function ProductTest() {
     if (isNaN(idNum) || idNum <= 0) return alert('수정할 상품 ID를 입력하세요.');
     if (!productName.trim()) return alert('상품명을 입력하세요.');
     if (!productPrice.trim()) return alert('가격을 입력하세요.');
+    if (!repOptionName.trim()) return alert('대표 옵션명은 필수입니다.');
 
     setResult(`상품 ID ${idNum} 수정 중...`);
 
@@ -219,7 +220,7 @@ export default function ProductTest() {
       categoryCode: categoryCode ? Number(categoryCode) : null,
       vendorId: vendorId ? Number(vendorId) : null,
       tagNames,
-      optionName: repOptionName.trim() || '기본 옵션',
+      optionName: repOptionName,
       additionalPrice: Number(repAdditionalPrice),
       isPromotion: repIsPromotion
     };
@@ -492,40 +493,23 @@ export default function ProductTest() {
             />
 
             {/* 검색 제안 드롭다운 */}
-            {showSuggestions && (
+            {showSuggestions && searchedTags.length > 0 && (
               <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-lg shadow-lg z-20 max-h-48 overflow-y-auto">
-                {searchedTags.length > 0 ? (
-                  searchedTags.map((tag) => (
-                    <div
-                      key={tag.tagId}
-                      onClick={() => {
-                        if (!tagNames.includes(tag.tagName)) {
-                          setTagNames([...tagNames, tag.tagName]);
-                        }
-                        setTagInput('');
-                        setShowSuggestions(false);
-                      }}
-                      className="p-2 text-sm text-slate-700 hover:bg-slate-50 cursor-pointer transition-colors border-b last:border-0 border-slate-100"
-                    >
-                      {tag.tagName}
-                    </div>
-                  ))
-                ) : tagInput.trim() ? (
+                {searchedTags.map((tag) => (
                   <div
+                    key={tag.tagId}
                     onClick={() => {
-                      const trimmed = tagInput.trim();
-                      if (trimmed && !tagNames.includes(trimmed)) {
-                        setTagNames([...tagNames, trimmed]);
+                      if (!tagNames.includes(tag.tagName)) {
+                        setTagNames([...tagNames, tag.tagName]);
                       }
                       setTagInput('');
                       setShowSuggestions(false);
                     }}
-                    className="p-3 text-xs text-indigo-600 hover:bg-indigo-50/50 cursor-pointer font-semibold transition-colors flex items-center gap-1.5"
+                    className="p-2 text-sm text-slate-700 hover:bg-slate-50 cursor-pointer transition-colors border-b last:border-0 border-slate-100"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
-                    <span>일치하는 태그 없음. 클릭/엔터 시 <strong>"{tagInput.trim()}"</strong> 태그 신규 등록</span>
+                    {tag.tagName}
                   </div>
-                ) : null}
+                ))}
               </div>
             )}
           </div>
@@ -557,7 +541,7 @@ export default function ProductTest() {
                 type="text"
                 value={repOptionName}
                 onChange={(e) => setRepOptionName(e.target.value)}
-                placeholder="대표 옵션명 (기본값: 기본 옵션)"
+                placeholder="대표 옵션명"
                 className="w-full border border-slate-200 p-1.5 rounded text-xs focus:outline-none focus:ring-1 focus:ring-sky-500"
               />
               <input

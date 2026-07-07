@@ -16,7 +16,7 @@ export function useProductList(
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [totalElements, setTotalElements] = useState(0);
-  const PAGE_SIZE = 5;
+  const PAGE_SIZE = 10;
 
 
   const loadProducts = async (page = currentPage, keyword = searchKeyword, status = productFilterStatus) => {

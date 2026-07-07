@@ -793,7 +793,7 @@ export default function IntegratedInventoryPlayground() {
                             </span>
                           )}
                           {p.productType === 2 && (
-                            <span className="px-1 py-0.5 bg-blue-55 border border-blue-100 text-blue-600 rounded text-[9px] font-extrabold leading-none">
+                            <span className="px-1 py-0.5 bg-blue-50 border border-blue-100 text-blue-600 rounded text-[9px] font-extrabold leading-none">
                               🧊냉동
                             </span>
                           )}
@@ -1031,7 +1031,7 @@ export default function IntegratedInventoryPlayground() {
                                 type="text"
                                 value={editOptName}
                                 onChange={e => setEditOptName(e.target.value)}
-                                className="w-full border border-slate-200 p-1 rounded text-[11px] bg-white focus:ring-1 focus:ring-amber-550"
+                                className="w-full border border-slate-200 p-1 rounded text-[11px] bg-white focus:ring-1 focus:ring-amber-500"
                               />
                             </div>
                             <div>
@@ -1039,7 +1039,7 @@ export default function IntegratedInventoryPlayground() {
                                 type="number"
                                 value={editOptAddPrice}
                                 onChange={e => setEditOptAddPrice(e.target.value)}
-                                className="w-full border border-slate-200 p-1 rounded text-[11px] bg-white focus:ring-1 focus:ring-amber-550"
+                                className="w-full border border-slate-200 p-1 rounded text-[11px] bg-white focus:ring-1 focus:ring-amber-500"
                               />
                             </div>
                           </div>
@@ -1050,9 +1050,9 @@ export default function IntegratedInventoryPlayground() {
                                 id={`editIsPromo-${opt.productOptionId}`}
                                 checked={editOptIsPromotion}
                                 onChange={e => setEditOptIsPromotion(e.target.checked)}
-                                className="rounded text-amber-600 focus:ring-amber-550"
+                                className="rounded text-amber-600 focus:ring-amber-500"
                               />
-                              <label htmlFor={`editIsPromo-${opt.productOptionId}`} className="text-[9px] text-slate-505 font-bold cursor-pointer">
+                              <label htmlFor={`editIsPromo-${opt.productOptionId}`} className="text-[9px] text-slate-500 font-bold cursor-pointer">
                                 프로모션 적용
                               </label>
                             </div>
@@ -1146,7 +1146,7 @@ export default function IntegratedInventoryPlayground() {
                                   e.stopPropagation();
                                   handleRestoreOption(opt.productOptionId, opt.optionName);
                               }}
-                              className="p-1 hover:bg-indigo-100 text-slate-505 hover:text-indigo-750 rounded transition-colors border border-indigo-100 bg-indigo-50/50 shadow-sm"
+                              className="p-1 hover:bg-indigo-100 text-slate-500 hover:text-indigo-700 rounded transition-colors border border-indigo-100 bg-indigo-50/50 shadow-sm"
                               title="삭제된 옵션 판매 복구"
                             >
                               <RotateCcw size={12} />
@@ -1171,7 +1171,9 @@ export default function IntegratedInventoryPlayground() {
           )}
         </div>
 
-        {/* 3단: 독립 이관 재고 배치 관리 컬럼 조립 (Features) */}
+        {/* 3단: 독립 이관 재고 배치 관리 컬럼 조립 (Features)
+            참고: 3단계 재고 배치 목록은 백엔드 위임 페이징 API 및 필터 조건(ACTIVE/INACTIVE)을 적용하여
+            InventoryColumn 내에서 batchPage 및 batchTotalPages 상태로 페이지네이션 처리됩니다. */}
         <InventoryColumn 
           selectedProduct={selectedProduct}
           selectedOption={selectedOption}
@@ -1489,7 +1491,7 @@ export default function IntegratedInventoryPlayground() {
                 <button
                   type="submit"
                   disabled={loadingDetail}
-                  className="flex-1 py-2 bg-indigo-650 hover:bg-indigo-750 disabled:bg-slate-350 text-white rounded-xl text-xs font-bold transition-colors shadow-sm disabled:cursor-not-allowed"
+                  className="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white rounded-xl text-xs font-bold transition-colors shadow-sm disabled:cursor-not-allowed"
                 >
                   {editingProduct ? '수정 저장' : '등록 저장'}
                 </button>

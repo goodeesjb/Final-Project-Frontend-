@@ -3,7 +3,7 @@ import { useLocation } from 'wouter';
 import type { CartItem } from '@/types';
 import Header from '@/components/Header';
 import { getMyInfo } from '@/api/user';
-import { fetchAddresses } from '@/api/address';
+// import { fetchAddresses } from '@/api/address';
 
 interface DeliveryForm {
   memberId: string;
@@ -48,7 +48,8 @@ export default function OrderPage() {
       try {
         const [info, addresses] = await Promise.allSettled([
           getMyInfo(),
-          fetchAddresses(),
+          // fetchAddresses(),
+          Promise.resolve([] as any[]),
         ]);
 
         if (info.status === 'fulfilled' && info.value) {

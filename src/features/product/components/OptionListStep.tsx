@@ -44,6 +44,8 @@ interface OptionListStepProps {
   setNewOptAddPrice: (v: string) => void;
   newOptIsPromotion: boolean;
   setNewOptIsPromotion: (v: boolean) => void;
+  newOptSafetyQuantity: string;
+  setNewOptSafetyQuantity: (v: string) => void;
   editingOptId: number | null;
   setEditingOptId: (v: number | null) => void;
   editOptName: string;
@@ -52,6 +54,8 @@ interface OptionListStepProps {
   setEditOptAddPrice: (v: string) => void;
   editOptIsPromotion: boolean;
   setEditOptIsPromotion: (v: boolean) => void;
+  editOptSafetyQuantity: string;
+  setEditOptSafetyQuantity: (v: string) => void;
   handleCreateOption: () => void;
   handleUpdateOption: (optId: number) => void;
   handleDeleteOption: (optId: number, optName: string) => void;
@@ -77,6 +81,8 @@ export function OptionListStep({
   setNewOptAddPrice,
   newOptIsPromotion,
   setNewOptIsPromotion,
+  newOptSafetyQuantity,
+  setNewOptSafetyQuantity,
   editingOptId,
   setEditingOptId,
   editOptName,
@@ -85,6 +91,8 @@ export function OptionListStep({
   setEditOptAddPrice,
   editOptIsPromotion,
   setEditOptIsPromotion,
+  editOptSafetyQuantity,
+  setEditOptSafetyQuantity,
   handleCreateOption,
   handleUpdateOption,
   handleDeleteOption,
@@ -295,6 +303,7 @@ export function OptionListStep({
             ) : (
               options.map(opt => {
                 const isSelected = selectedOption?.productOptionId === opt.productOptionId;
+                const isSafetyStockShortage = opt.optionStock < opt.safetyQuantity;
 
                 return (
                   <div
@@ -307,7 +316,9 @@ export function OptionListStep({
                         ? 'bg-emerald-50/60 border-emerald-500/50 shadow-sm ring-1 ring-emerald-500/20'
                         : opt.isDeleted
                           ? 'border-slate-200 bg-slate-100 opacity-60'
-                          : 'border-slate-100 bg-slate-50/50 hover:bg-slate-50 hover:border-slate-300'
+                          : isSafetyStockShortage
+                            ? 'border-amber-200 bg-amber-50/30 hover:bg-amber-50 hover:border-amber-300'
+                            : 'border-slate-100 bg-slate-50/50 hover:bg-slate-50 hover:border-slate-300'
                     }`}
                   >
                     <div className="space-y-0.5">
@@ -327,11 +338,22 @@ export function OptionListStep({
                           </span>
                         )}
                       </div>
-                      <div className="flex gap-1.5 text-[10px] text-slate-400">
+                      <div className="flex gap-1.5 text-[10px] text-slate-400 items-center">
                         <span>추가금액: {opt.additionalPrice.toLocaleString()}원</span>
                         <span className="text-slate-300">|</span>
                         <span className={`font-semibold ${opt.optionStock <= 0 ? 'text-rose-500' : 'text-emerald-600'}`}>재고: {opt.optionStock}개</span>
+                        <span className="text-slate-300">|</span>
+                        <span className={isSafetyStockShortage ? 'text-rose-500 font-bold flex items-center gap-1' : ''}>
+                          안전재고: {opt.safetyQuantity}개
+                          {isSafetyStockShortage && (
+                            <span className="px-1 py-0.5 bg-rose-50 border border-rose-100 text-rose-600 rounded-[4px] text-[8px] font-extrabold animate-pulse">
+                              ⚠️ 재고부족
+                            </span>
+                          )}
+                        </span>
                       </div>
+
+
                     </div>
 
                     <div className="flex items-center gap-1">
@@ -345,6 +367,7 @@ export function OptionListStep({
                                 setEditOptName(opt.optionName);
                                 setEditOptAddPrice(String(opt.additionalPrice));
                                 setEditOptIsPromotion(opt.isPromotion);
+                                setEditOptSafetyQuantity(String(opt.safetyQuantity));
                               }}
                               className="p-1 hover:bg-amber-100 text-slate-400 hover:text-amber-700 rounded transition-colors flex items-center justify-center w-5 h-5"
                             >
@@ -421,6 +444,16 @@ export function OptionListStep({
                     className="w-full border border-slate-200 p-1 rounded text-xs focus:ring-1 focus:ring-emerald-500 bg-white"
                   />
                 </div>
+                <div className="col-span-2">
+                  <label className="text-[9px] text-slate-400 font-semibold block mb-0.5">안전재고 수량 (개)</label>
+                  <input
+                    type="number"
+                    placeholder="0"
+                    value={newOptSafetyQuantity}
+                    onChange={e => setNewOptSafetyQuantity(e.target.value)}
+                    className="w-full border border-slate-200 p-1 rounded text-xs focus:ring-1 focus:ring-emerald-500 bg-white"
+                  />
+                </div>
               </div>
               <div className="flex items-center gap-2 pt-1">
                 <input
@@ -489,6 +522,16 @@ export function OptionListStep({
                   placeholder="0"
                   value={editOptAddPrice}
                   onChange={e => setEditOptAddPrice(e.target.value)}
+                  className="w-full border border-slate-200 p-2.5 rounded-xl text-xs bg-white focus:ring-1 focus:ring-emerald-500 focus:outline-none"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs text-slate-500 font-bold block">안전 재고 수량 (개)</label>
+                <input
+                  type="number"
+                  placeholder="0"
+                  value={editOptSafetyQuantity}
+                  onChange={e => setEditOptSafetyQuantity(e.target.value)}
                   className="w-full border border-slate-200 p-2.5 rounded-xl text-xs bg-white focus:ring-1 focus:ring-emerald-500 focus:outline-none"
                 />
               </div>

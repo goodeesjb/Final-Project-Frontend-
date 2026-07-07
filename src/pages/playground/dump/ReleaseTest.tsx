@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { simulateDecreaseStock } from '../../api/release';
+import { simulateDecreaseStock } from '../../features/release/api/release';
 
 export default function ReleaseTest() {
   const [result, setResult] = useState<string>('대기 중...');

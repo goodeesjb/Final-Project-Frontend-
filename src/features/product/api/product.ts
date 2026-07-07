@@ -69,6 +69,7 @@ export interface ProductOption {
   optionStock: number;
   isDeleted?: boolean;
   skuCode: string;
+  safetyQuantity: number;
 }
 
 export interface ProductDetail {
@@ -95,11 +96,11 @@ export async function fetchOptionsByProductId(productId: number, includeDeleted 
   });
 }
 
-export async function createProductOption(dto: { productId: number; optionName: string; additionalPrice?: number; isPromotion?: boolean }): Promise<ProductOption> {
+export async function createProductOption(dto: { productId: number; optionName: string; additionalPrice?: number; isPromotion?: boolean; safetyQuantity?: number }): Promise<ProductOption> {
   return apiClient.post<any, ProductOption>(OPTION_BASE, dto);
 }
 
-export async function updateProductOption(productOptionId: number, dto: { optionName: string; additionalPrice: number; isPromotion?: boolean }): Promise<void> {
+export async function updateProductOption(productOptionId: number, dto: { optionName: string; additionalPrice: number; isPromotion?: boolean; safetyQuantity?: number }): Promise<void> {
   return apiClient.patch<any, void>(`${OPTION_BASE}/${productOptionId}`, dto);
 }
 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { MessageSquare, Star, User, Calendar, PenTool, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
-import { fetchProductReviews, deleteReview, fetchReviewSummary } from '../../../api/review';
+import { fetchProductReviews, deleteReview, fetchReviewSummary } from '../api/review';
 import { getMyInfo, type UserInfo } from '../../../api/user';
 import type { ReviewResponse } from '../../../types';
 import { fetchProductDetail } from '../api/product';

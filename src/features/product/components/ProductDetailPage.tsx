@@ -4,12 +4,15 @@ import { fetchProductDetail } from '../api/product';
 import type { ProductDetail, ProductOption } from '../api/product';
 import { getImageUrl } from '../../../core/utils/image';
 import { ProductReviewSection } from './ProductReviewSection';
+import { fetchReviewSummary } from '../api/review';
+
 
 export const ProductDetailPage: React.FC = () => {
   const [product, setProduct] = useState<ProductDetail | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedOption, setSelectedOption] = useState<ProductOption | null>(null);
+  const [reviewSummary, setReviewSummary] = useState<{ totalCount: number; averageRating: number } | null>(null);
 
   useEffect(() => {
     // 1. URL 구조에 맞게 상품 ID 추출 (프로젝트 환경에 맞는 방식을 선택하세요)
@@ -42,6 +45,14 @@ export const ProductDetailPage: React.FC = () => {
         // 정상 옵션 중 첫 번째 항목을 기본값으로 설정
         const availableOption = data.options?.find(opt => !opt.isDeleted);
         if (availableOption) setSelectedOption(availableOption);
+
+        // 리뷰 요약 정보 비동기 추가 로드
+        try {
+          const summary = await fetchReviewSummary(id);
+          setReviewSummary(summary);
+        } catch (err) {
+          console.error('리뷰 요약 로드 실패:', err);
+        }
       } catch (err: any) {
         setError(err.message || '상품 정보를 불러오는 중 오류가 발생했습니다.');
       } finally {
@@ -115,9 +126,27 @@ export const ProductDetailPage: React.FC = () => {
                 )}
               </div>
 
-              <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight mb-3">
-                {product.productName}
-              </h1>
+              <div className="flex items-center gap-3 flex-wrap mb-3">
+                <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">
+                  {product.productName}
+                </h1>
+                
+                {reviewSummary && (
+                  <button
+                    onClick={() => {
+                      const el = document.getElementById('product-review-section');
+                      if (el) el.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="flex items-center gap-1.5 bg-amber-50/50 hover:bg-amber-100/80 border border-amber-200/60 hover:border-amber-300 transition-all px-2.5 py-1 rounded-xl text-xs cursor-pointer select-none font-bold text-amber-800 shadow-xs"
+                  >
+                    <span className="text-amber-500 text-sm">★</span>
+                    <span>{reviewSummary.averageRating > 0 ? reviewSummary.averageRating.toFixed(1) : '0.0'}</span>
+                    <span className="text-amber-300/80">|</span>
+                    <span className="text-slate-500 text-[10px] font-medium">리뷰 {reviewSummary.totalCount}개</span>
+                  </button>
+                )}
+              </div>
+
 
               {/* 해시태그 목록 */}
               {product.tags && product.tags.length > 0 && (
@@ -242,7 +271,9 @@ export const ProductDetailPage: React.FC = () => {
             )}
           </div>
         </div>
-        <ProductReviewSection productId={product.productId} />
+        <div id="product-review-section">
+          <ProductReviewSection productId={product.productId} />
+        </div>
       </div>
     </div>
   );

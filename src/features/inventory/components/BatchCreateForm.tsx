@@ -17,7 +17,6 @@ export const BatchCreateForm: React.FC<BatchCreateFormProps> = ({
   addLog,
 }) => {
   const [regQty, setRegQty] = useState('');
-  const [regSafetyQty, setRegSafetyQty] = useState('0');
   const [regExpDate, setRegExpDate] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -31,14 +30,9 @@ export const BatchCreateForm: React.FC<BatchCreateFormProps> = ({
 
   const handleCreateBatch = async () => {
     const qty = Number(regQty);
-    const safetyQty = Number(regSafetyQty);
     
     if (isNaN(qty) || qty < 0) {
       alert('올바른 수량을 입력하십시오.');
-      return;
-    }
-    if (isNaN(safetyQty) || safetyQty < 0) {
-      alert('올바른 안전재고 수량을 입력하십시오.');
       return;
     }
 
@@ -48,7 +42,7 @@ export const BatchCreateForm: React.FC<BatchCreateFormProps> = ({
       await createInventory({
         productOptionId: selectedOption.productOptionId,
         stockQuantity: qty,
-        safetyQuantity: safetyQty,
+        safetyQuantity: 0,
         expirationDate: regExpDate.trim() || null
       });
       logHelper('success', `신규 재고 배치 등록 완료.`);
@@ -87,24 +81,14 @@ export const BatchCreateForm: React.FC<BatchCreateFormProps> = ({
           />
         </div>
         <div>
-          <label className="text-[9px] text-slate-400 font-semibold block mb-0.5">안전재고</label>
+          <label className="text-[9px] text-slate-400 font-semibold block mb-0.5">유통기한</label>
           <input
-            type="number"
-            placeholder="안전재고"
-            value={regSafetyQty}
-            onChange={e => setRegSafetyQty(e.target.value)}
+            type="date"
+            value={regExpDate}
+            onChange={e => setRegExpDate(e.target.value)}
             className="w-full border border-slate-200 p-1 rounded text-xs focus:ring-1 focus:ring-amber-500 bg-white"
           />
         </div>
-      </div>
-      <div>
-        <label className="text-[9px] text-slate-400 font-semibold block mb-0.5">유통기한</label>
-        <input
-          type="date"
-          value={regExpDate}
-          onChange={e => setRegExpDate(e.target.value)}
-          className="w-full border border-slate-200 p-1 rounded text-xs focus:ring-1 focus:ring-amber-500 bg-white"
-        />
       </div>
       <button
         onClick={handleCreateBatch}

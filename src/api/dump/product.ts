@@ -1,4 +1,4 @@
-import type { ApiResponse, Product, ProductRequest, ProductPage } from '../types';
+import type { ApiResponse, Product, ProductRequest, ProductPage, ProductOption } from '../types';
 
 const BASE = '/api/v1/admin/products';
 
@@ -31,16 +31,11 @@ export async function fetchProductDetail(id: number): Promise<Product> {
 }
 
 // 상품 등록 (Multipart Form Data)
-export async function createProduct(dto: any, file?: File, detailFiles?: File[]): Promise<string> {
+export async function createProduct(dto: any, file?: File): Promise<string> {
   const formData = new FormData();
   formData.append('dto', new Blob([JSON.stringify(dto)], { type: 'application/json' }));
   if (file) {
     formData.append('thumbnail', file);
-  }
-  if (detailFiles && detailFiles.length > 0) {
-    detailFiles.forEach(f => {
-      formData.append('detailImages', f);
-    });
   }
 
   const res = await fetch(BASE, {
@@ -53,16 +48,11 @@ export async function createProduct(dto: any, file?: File, detailFiles?: File[])
 }
 
 // 상품 수정 (Multipart Form Data)
-export async function updateProduct(id: number, dto: any, file?: File, detailFiles?: File[]): Promise<string> {
+export async function updateProduct(id: number, dto: any, file?: File): Promise<string> {
   const formData = new FormData();
   formData.append('dto', new Blob([JSON.stringify(dto)], { type: 'application/json' }));
   if (file) {
     formData.append('thumbnail', file);
-  }
-  if (detailFiles && detailFiles.length > 0) {
-    detailFiles.forEach(f => {
-      formData.append('detailImages', f);
-    });
   }
 
   const res = await fetch(`${BASE}/${id}`, {
@@ -97,18 +87,15 @@ export async function restoreProduct(id: number): Promise<string> {
 const OPTION_BASE = '/api/v1/admin/products/options';
 
 export interface ProductOption {
-  productOptionId: number;
+  optionId: number;
   productId: number;
   optionName: string;
   additionalPrice: number;
   isPromotion: boolean;
-  optionStock: number;
-  isDeleted?: boolean;
-  skuCode: string;
 }
 
-export async function fetchOptionsByProductId(productId: number, includeDeleted = false): Promise<ProductOption[]> {
-  const res = await fetch(`${OPTION_BASE}/product/${productId}?includeDeleted=${includeDeleted}`);
+export async function fetchOptionsByProductId(productId: number): Promise<ProductOption[]> {
+  const res = await fetch(`${OPTION_BASE}/product/${productId}`);
   const json = await safeJson<ProductOption[]>(res);
   if (!json.success) throw new Error(json.error?.message);
   return json.data;
@@ -125,8 +112,8 @@ export async function createProductOption(dto: { productId: number; optionName: 
   return json.data;
 }
 
-export async function updateProductOption(productOptionId: number, dto: { optionName: string; additionalPrice: number; isPromotion?: boolean }): Promise<void> {
-  const res = await fetch(`${OPTION_BASE}/${productOptionId}`, {
+export async function updateProductOption(optionId: number, dto: { optionName: string; additionalPrice: number; isPromotion?: boolean }): Promise<void> {
+  const res = await fetch(`${OPTION_BASE}/${optionId}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(dto),
@@ -135,18 +122,19 @@ export async function updateProductOption(productOptionId: number, dto: { option
   if (!json.success) throw new Error(json.error?.message);
 }
 
-export async function deleteProductOption(productOptionId: number): Promise<void> {
-  const res = await fetch(`${OPTION_BASE}/${productOptionId}`, {
+export async function deleteProductOption(optionId: number): Promise<void> {
+  const res = await fetch(`${OPTION_BASE}/${optionId}`, {
     method: 'DELETE',
   });
   const json = await safeJson<null>(res);
   if (!json.success) throw new Error(json.error?.message);
 }
 
-export async function restoreProductOption(productOptionId: number): Promise<void> {
-  const res = await fetch(`${OPTION_BASE}/${productOptionId}/restore`, {
-    method: 'PATCH',
-  });
-  const json = await safeJson<null>(res);
+export async function fetchProductOptions(productId: number): Promise<ProductOption[]> {
+  const res = await fetch(`/api/v1/admin/products/options/product/${productId}`);
+  const json = await safeJson<ProductOption[]>(res);
   if (!json.success) throw new Error(json.error?.message);
+  return json.data;
 }
+
+export { fetchProductList as fetchProducts };

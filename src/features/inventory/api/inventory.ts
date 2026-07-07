@@ -1,5 +1,5 @@
 import { apiClient } from '../../../core/api/client';
-import type { Inventory, InventoryCreateRequest, InventoryUpdateRequest, InventoryHistory } from '../../../types';
+import type { Inventory, InventoryCreateRequest, InventoryUpdateRequest, InventoryHistory, InventoryPage } from '../../../types';
 
 const BASE = '/api/v1/admin/inventory';
 
@@ -8,8 +8,11 @@ export async function fetchInventoryList(): Promise<Inventory[]> {
 }
 
 // 옵션별 재고 조회
-export async function fetchInventoriesByOption(productOptionId: number): Promise<Inventory[]> {
-  return apiClient.get<any, Inventory[]>(`${BASE}/option/${productOptionId}`);
+export async function fetchInventoriesByOption(
+  productOptionId: number,
+  params?: { page?: number; size?: number; status?: string }
+): Promise<InventoryPage> {
+  return apiClient.get<any, InventoryPage>(`${BASE}/option/${productOptionId}`, { params });
 }
 
 export async function createInventory(dto: InventoryCreateRequest): Promise<Inventory> {

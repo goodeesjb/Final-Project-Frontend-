@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { fetchTagList, createTag, updateTag, searchTags } from '../../api/tag';
+import { fetchTagList, createTag, updateTag, searchTags } from '../../features/product/api/tag';
 
 export default function TagTest() {
   const [result, setResult] = useState<string>('대기 중...');

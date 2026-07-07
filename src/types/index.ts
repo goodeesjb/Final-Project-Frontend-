@@ -100,6 +100,15 @@ export interface InventoryHistory {
   createdAt: string;
 }
 
+export interface InventoryPage {
+  content: Inventory[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+}
+
+
 // --- Product ---
 export interface Product {
   productId: number;
@@ -197,6 +206,7 @@ export interface ProductOption {
   skuCode: string;
   isPromotion: boolean;
   optionStock: number;
+  safetyQuantity: number;
 }
 
 export interface AddCartItemRequest {

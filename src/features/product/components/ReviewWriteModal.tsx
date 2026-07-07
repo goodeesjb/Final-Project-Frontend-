@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Star, X, CheckCircle, Box } from 'lucide-react';
-import { createReview, updateReview } from '../../../api/review';
+import { createReview, updateReview } from '../api/review';
 import { getImageUrl } from '../../../core/utils/image';
 
 interface ReviewWriteModalProps {

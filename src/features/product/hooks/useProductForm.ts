@@ -87,7 +87,8 @@ export function useProductForm(
         setProdPrice(String(detail.productPrice));
         setProdType(String(detail.productType));
         setProdContent(detail.productContent || '');
-        setProdVendorId(detail.vendorName ? '1' : ''); // 데모 보정
+        const vId = (detail as any).vendorId;
+        setProdVendorId(vId ? String(vId) : '');
         setProdTags(detail.tags || []);
         setExistingThumbnail(detail.productThumbnail || null);
         
@@ -144,6 +145,9 @@ export function useProductForm(
     if (!prodPrice.trim()) return alert('가격을 입력하십시오.');
 
     const finalCatCode = selectedChildCode || selectedParentCode;
+    if (!finalCatCode) return alert('카테고리를 선택하십시오.');
+    if (!prodVendorId) return alert('업체를 선택하십시오.');
+
     const finalContent = detailImageFiles.map(f => f.name).join(',');
 
     const dto = {

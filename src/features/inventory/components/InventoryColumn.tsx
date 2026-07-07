@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { 
   Database, 
   Eye, 
@@ -19,7 +19,7 @@ import {
   transferInventory 
 } from '../api/inventory';
 import type { ProductOption } from '../../../product/api/product';
-import type { Product, Inventory } from '../../../types';
+import type { Product, Inventory, InventoryPage } from '../../../types';
 import { Tooltip } from '../../../components/ui/tooltip';
 import { BatchCreateForm } from './BatchCreateForm';
 
@@ -49,9 +49,14 @@ export const InventoryColumn: React.FC<InventoryColumnProps> = ({
   const [loadingBatches, setLoadingBatches] = useState(false);
   const [stockFilterStatus, setStockFilterStatus] = useState<1 | -1>(1); // 1: 재고있음만, -1: 품절/소진만
   const [showAddBatchForm, setShowAddBatchForm] = useState(false);
+  const prevOptionIdRef = useRef<number | null>(null);
+
+
+  const [batchPage, setBatchPage] = useState<number>(0);
+  const [batchTotalPages, setBatchTotalPages] = useState<number>(1);
 
   // 제어 상태 (수정 / 이체 타겟 활성화)
-  const [activeControlTab, setActiveControlTab] = useState<{[key: number]: 'none' | 'edit' | 'transfer'}>({});
+  const [activeControl, setActiveControl] = useState<{ inventoryId: number; type: 'edit' | 'transfer' } | null>(null);
   
   // 수정 폼 상태
   const [editQty, setEditQty] = useState<{[key: number]: string}>({});
@@ -76,14 +81,22 @@ export const InventoryColumn: React.FC<InventoryColumnProps> = ({
   };
 
   // 재고 배치 목록 조회
-  const loadBatches = async (productOptionId: number) => {
+  const loadBatches = async (productOptionId: number, pageToLoad = batchPage, filterStatusToUse = stockFilterStatus) => {
     setLoadingBatches(true);
     setBatches([]);
-    logHelper('info', `옵션 ID ${productOptionId} 재고 배치 목록 조회 시작...`);
+    logHelper('info', `옵션 ID ${productOptionId} 재고 배치 목록 조회 시작... (페이지: ${pageToLoad}, 필터: ${filterStatusToUse === 1 ? 'ACTIVE' : 'INACTIVE'})`);
     try {
-      const batchList = await fetchInventoriesByOption(productOptionId);
-      setBatches(batchList);
-      logHelper('success', `재고 배치 ${batchList.length}개 로드 성공.`);
+      const statusParam = filterStatusToUse === 1 ? 'ACTIVE' : 'INACTIVE';
+      const pageData = await fetchInventoriesByOption(productOptionId, {
+        page: pageToLoad,
+        size: 10,
+        status: statusParam
+      });
+      const content = pageData.content || [];
+      setBatches(content);
+      setBatchTotalPages(pageData.totalPages || 1);
+      setActiveControl(null);
+      logHelper('success', `재고 배치 ${content.length}개 로드 성공 (총 페이지: ${pageData.totalPages}).`);
       
       // 개별 폼 초기화
       const initialEditQty: any = {};
@@ -92,7 +105,7 @@ export const InventoryColumn: React.FC<InventoryColumnProps> = ({
       const initialEditChangeType: any = {};
       const initialEditNote: any = {};
       
-      batchList.forEach(b => {
+      content.forEach(b => {
         initialEditQty[b.inventoryId] = String(b.stockQuantity);
         initialEditSafetyQty[b.inventoryId] = String(b.safetyQuantity);
         initialEditExpDate[b.inventoryId] = b.expirationDate || '';
@@ -112,13 +125,22 @@ export const InventoryColumn: React.FC<InventoryColumnProps> = ({
     }
   };
 
+  // selectedOption이 변경될 때 페이지 0으로 리셋
   useEffect(() => {
     if (selectedOption) {
-      loadBatches(selectedOption.productOptionId);
+      setBatchPage(0);
+    }
+  }, [selectedOption]);
+
+  // selectedOption, batchPage, stockFilterStatus 변경 감지하여 데이터 로딩
+  useEffect(() => {
+    if (selectedOption) {
+      loadBatches(selectedOption.productOptionId, batchPage, stockFilterStatus);
     } else {
       setBatches([]);
     }
-  }, [selectedOption]);
+  }, [selectedOption, batchPage, stockFilterStatus]);
+
 
   // (handleCreateBatch 삭제 - BatchCreateForm 컴포넌트로 독립화됨)
 
@@ -149,7 +171,7 @@ export const InventoryColumn: React.FC<InventoryColumnProps> = ({
       });
       logHelper('success', `재고 ID ${invId} 조정 완료.`);
       // 컨트롤 패널 닫기 및 갱신
-      setActiveControlTab(prev => ({ ...prev, [invId]: 'none' }));
+      setActiveControl(null);
       if (selectedOption) {
         loadBatches(selectedOption.productOptionId);
         refreshStockStatus();
@@ -206,7 +228,7 @@ export const InventoryColumn: React.FC<InventoryColumnProps> = ({
         note: note.trim() || '통합 테스트 페이지 이체'
       });
       logHelper('success', `이체 완료.`);
-      setActiveControlTab(prev => ({ ...prev, [invId]: 'none' }));
+      setActiveControl(null);
       
       // 리프레시
       if (selectedOption) {
@@ -219,22 +241,7 @@ export const InventoryColumn: React.FC<InventoryColumnProps> = ({
   };
 
   // 옵션별 총재고 합계 계산
-  const totalStock = useMemo(() => {
-    return batches.reduce((sum, b) => sum + b.stockQuantity, 0);
-  }, [batches]);
-
-  // 품절/폐기 필터링 처리
-  const filteredBatches = useMemo(() => {
-    const todayStr = new Date().toISOString().split('T')[0];
-    return batches.filter(b => {
-      const isExpired = b.expirationDate && b.expirationDate < todayStr;
-      if (stockFilterStatus === 1) {
-        return b.stockQuantity > 0 && !isExpired;
-      } else {
-        return b.stockQuantity === 0 || isExpired;
-      }
-    });
-  }, [batches, stockFilterStatus]);
+  const totalStock = selectedOption?.optionStock ?? 0;
 
   return (
     <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col h-[calc(100vh-180px)] min-h-[550px] text-slate-800">
@@ -257,6 +264,7 @@ export const InventoryColumn: React.FC<InventoryColumnProps> = ({
                 onClick={() => {
                   const nextStatus = stockFilterStatus === 1 ? -1 : 1;
                   setStockFilterStatus(nextStatus);
+                  setBatchPage(0);
                 }}
                 className={`p-2 rounded-lg border flex items-center justify-center w-9 h-9 transition-all shadow-sm ${
                   stockFilterStatus === 1
@@ -328,19 +336,29 @@ export const InventoryColumn: React.FC<InventoryColumnProps> = ({
                 <Loader2 className="animate-spin text-amber-500" size={24} />
                 <span className="text-xs font-semibold">재고 배치 데이터 조회 중...</span>
               </div>
-            ) : filteredBatches.length === 0 ? (
+            ) : batches.length === 0 ? (
               <div className="text-center py-12 text-slate-400 text-xs font-medium space-y-1">
                 <p>표시할 재고 배치가 없습니다.</p>
                 {stockFilterStatus === 1 ? (
                   <button 
-                    onClick={() => setStockFilterStatus(-1)}
+                    onClick={() => {
+                      const nextStatus = -1;
+                      setStockFilterStatus(nextStatus);
+                      setBatchPage(0);
+                      loadBatches(selectedOption.productOptionId, 0, nextStatus);
+                    }}
                     className="text-amber-600 hover:text-amber-800 font-bold underline"
                   >
                     품절/소진 배치 보기
                   </button>
                 ) : (
                   <button 
-                    onClick={() => setStockFilterStatus(1)}
+                    onClick={() => {
+                      const nextStatus = 1;
+                      setStockFilterStatus(nextStatus);
+                      setBatchPage(0);
+                      loadBatches(selectedOption.productOptionId, 0, nextStatus);
+                    }}
                     className="text-amber-600 hover:text-amber-800 font-bold underline"
                   >
                     정상 재고 목록 보기
@@ -348,9 +366,9 @@ export const InventoryColumn: React.FC<InventoryColumnProps> = ({
                 )}
               </div>
             ) : (
-              filteredBatches.map(b => {
-                const activeControl = activeControlTab[b.inventoryId] || 'none';
-                const isLowStock = b.stockQuantity <= b.safetyQuantity;
+              batches.map(b => {
+                const isEditOpen = activeControl?.inventoryId === b.inventoryId && activeControl.type === 'edit';
+                const isTransferOpen = activeControl?.inventoryId === b.inventoryId && activeControl.type === 'transfer';
                 const isZeroStock = b.stockQuantity === 0;
                 const isExpired = b.expirationDate && b.expirationDate < new Date().toISOString().split('T')[0];
                 
@@ -363,9 +381,7 @@ export const InventoryColumn: React.FC<InventoryColumnProps> = ({
                     className={`p-3 rounded-xl border space-y-2 transition-all ${
                       isZeroStock || isExpired
                         ? 'border-slate-200 bg-slate-100 opacity-60'
-                        : isLowStock 
-                          ? 'border-amber-200 bg-amber-50/10' 
-                          : 'border-slate-200 bg-slate-50/40'
+                        : 'border-slate-200 bg-slate-50/40'
                     }`}
                   >
                     {/* 기본 정보 표시 */}
@@ -388,15 +404,10 @@ export const InventoryColumn: React.FC<InventoryColumnProps> = ({
                             <span className="px-1.5 py-0.5 bg-rose-100 text-rose-800 border border-rose-200 rounded text-[9px] font-extrabold animate-pulse">
                               만료/폐기 예정
                             </span>
-                          ) : isLowStock ? (
-                            <span className="px-1.5 py-0.5 bg-amber-100 text-amber-800 border border-amber-200 rounded text-[9px] font-extrabold animate-pulse">
-                              재고부족
-                            </span>
                           ) : null}
                         </div>
                         <div className="flex flex-wrap gap-x-2 text-[10px] text-slate-500 mt-0.5">
                           <span>현재재고: <strong className={isZeroStock ? 'text-slate-500' : 'text-slate-800'}>{b.stockQuantity}</strong>개</span>
-                          <span>안전재고: {b.safetyQuantity}개</span>
                         </div>
                         {b.expirationDate && (
                           <div className="flex items-center gap-1 text-[9px] text-slate-400 mt-0.5">
@@ -411,13 +422,14 @@ export const InventoryColumn: React.FC<InventoryColumnProps> = ({
                         <Tooltip content="조정 / 수정">
                           <button
                             onClick={() => {
-                              setActiveControlTab(prev => ({
-                                ...prev,
-                                [b.inventoryId]: activeControl === 'edit' ? 'none' : 'edit'
-                              }));
+                              setActiveControl(prev =>
+                                prev?.inventoryId === b.inventoryId && prev.type === 'edit'
+                                  ? null
+                                  : { inventoryId: b.inventoryId, type: 'edit' }
+                              );
                             }}
                             className={`p-1 rounded-lg border transition-all flex items-center justify-center w-5 h-5 ${
-                              activeControl === 'edit'
+                              isEditOpen
                                 ? 'bg-amber-600 border-amber-600 text-white'
                                 : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-500 hover:text-slate-800'
                             }`}
@@ -430,10 +442,11 @@ export const InventoryColumn: React.FC<InventoryColumnProps> = ({
                           <button
                             onClick={() => {
                               if (isZeroStock || isExpired) return logHelper('error', '품절되었거나 유통기한이 만료된 배치는 이체할 수 없습니다.');
-                              setActiveControlTab(prev => ({
-                                ...prev,
-                                [b.inventoryId]: activeControl === 'transfer' ? 'none' : 'transfer'
-                              }));
+                              setActiveControl(prev =>
+                                prev?.inventoryId === b.inventoryId && prev.type === 'transfer'
+                                  ? null
+                                  : { inventoryId: b.inventoryId, type: 'transfer' }
+                              );
                               if (targetOptions.length > 0 && !transTargetOptId[b.inventoryId]) {
                                 setTransTargetOptId(prev => ({
                                   ...prev,
@@ -445,7 +458,7 @@ export const InventoryColumn: React.FC<InventoryColumnProps> = ({
                             className={`p-1 rounded-lg border transition-all flex items-center justify-center w-5 h-5 ${
                               isZeroStock
                                 ? 'opacity-40 cursor-not-allowed border-slate-100 bg-slate-50 text-slate-300'
-                                : activeControl === 'transfer'
+                                : isTransferOpen
                                   ? 'bg-indigo-600 border-indigo-600 text-white'
                                   : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-500 hover:text-slate-800'
                             }`}
@@ -471,25 +484,25 @@ export const InventoryColumn: React.FC<InventoryColumnProps> = ({
                     </div>
 
                     {/* 제어 폼: 수정/조정 패널 */}
-                    {activeControl === 'edit' && (
-                      <div className="bg-white p-2.5 rounded-lg border border-amber-200 space-y-2 mt-2">
+                    {isEditOpen && (
+                      <div 
+                        ref={el => {
+                          if (el) {
+                            setTimeout(() => {
+                              el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                            }, 80);
+                          }
+                        }}
+                        className="bg-white p-2.5 rounded-lg border border-amber-200 space-y-2 mt-2"
+                      >
                         <div className="text-[10px] font-bold text-amber-800">🛠️ 배치 재고 조정</div>
                         <div className="grid grid-cols-2 gap-2">
-                          <div>
+                          <div className="col-span-2">
                             <label className="text-[8px] text-slate-400 font-bold block">조정 수량</label>
                             <input
                               type="number"
                               value={editQty[b.inventoryId] || ''}
                               onChange={e => setEditQty(prev => ({ ...prev, [b.inventoryId]: e.target.value }))}
-                              className="w-full border border-slate-200 p-1 rounded text-xs bg-white focus:ring-1 focus:ring-amber-500"
-                            />
-                          </div>
-                          <div>
-                            <label className="text-[8px] text-slate-400 font-bold block">안전 재고</label>
-                            <input
-                              type="number"
-                              value={editSafetyQty[b.inventoryId] || ''}
-                              onChange={e => setEditSafetyQty(prev => ({ ...prev, [b.inventoryId]: e.target.value }))}
                               className="w-full border border-slate-200 p-1 rounded text-xs bg-white focus:ring-1 focus:ring-amber-500"
                             />
                           </div>
@@ -534,7 +547,7 @@ export const InventoryColumn: React.FC<InventoryColumnProps> = ({
                             조정 실행
                           </button>
                           <button
-                            onClick={() => setActiveControlTab(prev => ({ ...prev, [b.inventoryId]: 'none' }))}
+                            onClick={() => setActiveControl(null)}
                             className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded text-[10px] font-bold transition-colors"
                           >
                             취소
@@ -544,8 +557,17 @@ export const InventoryColumn: React.FC<InventoryColumnProps> = ({
                     )}
 
                     {/* 제어 폼: 재고 이체 패널 */}
-                    {activeControl === 'transfer' && (
-                      <div className="bg-white p-2.5 rounded-lg border border-indigo-200 space-y-2 mt-2">
+                    {isTransferOpen && (
+                      <div 
+                        ref={el => {
+                          if (el) {
+                            setTimeout(() => {
+                              el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                            }, 80);
+                          }
+                        }}
+                        className="bg-white p-2.5 rounded-lg border border-indigo-200 space-y-2 mt-2"
+                      >
                         <div className="text-[10px] font-bold text-indigo-800">🔄 옵션 간 재고 이체</div>
                         
                         {targetOptions.length === 0 ? (
@@ -598,7 +620,7 @@ export const InventoryColumn: React.FC<InventoryColumnProps> = ({
                                 이체 실행
                               </button>
                               <button
-                                onClick={() => setActiveControlTab(prev => ({ ...prev, [b.inventoryId]: 'none' }))}
+                                onClick={() => setActiveControl(null)}
                                 className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded text-[10px] font-bold transition-colors"
                               >
                                 취소
@@ -613,6 +635,51 @@ export const InventoryColumn: React.FC<InventoryColumnProps> = ({
               })
             )}
           </div>
+
+          {/* 🔢 3단계: 숫자 버튼식 페이지네이션 내비게이션 */}
+          {batchTotalPages > 1 && (
+            <div className="flex justify-center items-center gap-1.5 py-3 border-t border-slate-100 bg-white select-none shrink-0">
+              <button
+                type="button"
+                disabled={batchPage === 0}
+                onClick={() => setBatchPage(batchPage - 1)}
+                className="p-1 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 disabled:opacity-40 disabled:hover:bg-transparent transition-all shadow-xs shrink-0 flex items-center justify-center w-8 h-8 font-bold"
+                title="이전 페이지"
+              >
+                &lt;
+              </button>
+              
+              <div className="flex gap-1 overflow-x-auto max-w-[200px] no-scrollbar">
+                {Array.from({ length: batchTotalPages }).map((_, idx) => {
+                  const isActive = batchPage === idx;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setBatchPage(idx)}
+                      className={`w-8 h-8 text-xs font-bold rounded-lg border transition-all ${
+                        isActive
+                          ? 'bg-amber-600 border-amber-600 text-white shadow-md shadow-amber-600/10'
+                          : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                      }`}
+                    >
+                      {idx + 1}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                disabled={batchPage === batchTotalPages - 1}
+                onClick={() => setBatchPage(batchPage + 1)}
+                className="p-1 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 disabled:opacity-40 disabled:hover:bg-transparent transition-all shadow-xs shrink-0 flex items-center justify-center w-8 h-8 font-bold"
+                title="다음 페이지"
+              >
+                &gt;
+              </button>
+            </div>
+          )}
 
           {/* 신규 배치 입고 등록 폼 */}
           {selectedOption && showAddBatchForm && (

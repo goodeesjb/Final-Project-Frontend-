@@ -4,7 +4,7 @@ import { useLocation } from "wouter";
 import type { Popup, Banner, Product } from "@/types";
 import { fetchActivePopups } from "@/api/popup";
 import { fetchActiveBanners } from "@/api/banner";
-import { fetchProducts, fetchProductOptions } from "@/api/product";
+import { fetchProducts, fetchProductOptions } from "@/api/dump/product";
 import { addCartItem } from "@/api/cart";
 import PopupModal from "@/components/PopupModal";
 import BannerSlider from "@/components/BannerSlider";

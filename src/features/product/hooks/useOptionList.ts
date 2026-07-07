@@ -26,12 +26,14 @@ export function useOptionList(
   const [newOptName, setNewOptName] = useState('');
   const [newOptAddPrice, setNewOptAddPrice] = useState('0');
   const [newOptIsPromotion, setNewOptIsPromotion] = useState(false);
+  const [newOptSafetyQuantity, setNewOptSafetyQuantity] = useState('0');
 
   // 수정 모달용 상태
   const [editingOptId, setEditingOptId] = useState<number | null>(null);
   const [editOptName, setEditOptName] = useState('');
   const [editOptAddPrice, setEditOptAddPrice] = useState('0');
   const [editOptIsPromotion, setEditOptIsPromotion] = useState(false);
+  const [editOptSafetyQuantity, setEditOptSafetyQuantity] = useState('0');
 
   const loadOptions = async (productId: number, keepSelection = false, filterStatus = optionFilterStatus) => {
     setLoadingOptions(true);
@@ -90,12 +92,14 @@ export function useOptionList(
         productId: selectedProduct.productId,
         optionName: newOptName.trim(),
         additionalPrice: Number(newOptAddPrice) || 0,
-        isPromotion: newOptIsPromotion
+        isPromotion: newOptIsPromotion,
+        safetyQuantity: Number(newOptSafetyQuantity) || 0
       });
       addLog('success', `옵션 생성 완료.`);
       setNewOptName('');
       setNewOptAddPrice('0');
       setNewOptIsPromotion(false);
+      setNewOptSafetyQuantity('0');
       setShowAddOptionForm(false);
       loadOptions(selectedProduct.productId);
       refreshStockStatus?.();
@@ -113,7 +117,8 @@ export function useOptionList(
       await updateProductOption(optId, {
         optionName: editOptName.trim(),
         additionalPrice: Number(editOptAddPrice) || 0,
-        isPromotion: editOptIsPromotion
+        isPromotion: editOptIsPromotion,
+        safetyQuantity: Number(editOptSafetyQuantity) || 0
       });
       addLog('success', `옵션 수정 완료.`);
       setEditingOptId(null);
@@ -168,6 +173,8 @@ export function useOptionList(
     setNewOptAddPrice,
     newOptIsPromotion,
     setNewOptIsPromotion,
+    newOptSafetyQuantity,
+    setNewOptSafetyQuantity,
     editingOptId,
     setEditingOptId,
     editOptName,
@@ -176,6 +183,8 @@ export function useOptionList(
     setEditOptAddPrice,
     editOptIsPromotion,
     setEditOptIsPromotion,
+    editOptSafetyQuantity,
+    setEditOptSafetyQuantity,
     loadOptions,
     handleCreateOption,
     handleUpdateOption,

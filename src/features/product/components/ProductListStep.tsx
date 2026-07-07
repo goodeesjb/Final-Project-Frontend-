@@ -55,6 +55,15 @@ export function ProductListStep({
   const [showProductModal, setShowProductModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [hasPreviewOpened, setHasPreviewOpened] = useState(false);
+  // 설명 이미지용 임시 호버 보기 상태
+  const [hoveredFile, setHoveredFile] = useState<File | null>(null);
+
+  const handleCloseModal = () => {
+    setShowProductModal(false);
+    setEditingProduct(null);
+    setHasPreviewOpened(false);
+    setHoveredFile(null);
+  };
 
   // 상품 등록/수정 폼 훅
   const {
@@ -77,11 +86,7 @@ export function ProductListStep({
   } = useProductForm(
     editingProduct,
     categoryList,
-    () => {
-      setShowProductModal(false);
-      setEditingProduct(null);
-      setHasPreviewOpened(false);
-    },
+    handleCloseModal,
     async () => {
       loadProducts(currentPage);
       if (editingProduct && selectedProduct?.productId === editingProduct.productId) {
@@ -227,8 +232,7 @@ export function ProductListStep({
     setDetailImageFiles(prev => prev.filter((_, i) => i !== index));
   };
 
-  // 설명 이미지용 임시 호버 보기 상태
-  const [hoveredFile, setHoveredFile] = useState<File | null>(null);
+
 
   // 클릭으로 상세 이미지 미리보기 토글 및 모달 락킹 제어
   const handlePreviewClick = (file: File) => {
@@ -861,10 +865,7 @@ export function ProductListStep({
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setShowProductModal(false);
-                    setEditingProduct(null);
-                  }}
+                  onClick={handleCloseModal}
                   className="px-6 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-bold transition-colors flex items-center justify-center text-center"
                 >
                   닫기

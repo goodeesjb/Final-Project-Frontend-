@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import { fetchVendorList, createVendor, updateVendor, deleteVendor } from '../../api/vendor';
+import { fetchVendorList, createVendor, updateVendor, deleteVendor } from '../../features/vendor/api/vendor';
 
 export default function VendorTest() {
   const [result, setResult] = useState<string>('대기 중...');
   const [vendorName, setVendorName] = useState<string>('');
   const [vendorTel, setVendorTel] = useState<string>('');
-  const [vendorCode, setVendorCode] = useState<string>('');
   
   const [editId, setEditId] = useState<string>('');
   const [editName, setEditName] = useState<string>('');
@@ -42,18 +41,12 @@ export default function VendorTest() {
       alert('업체 연락처를 입력하세요.');
       return;
     }
-    if (!vendorCode.trim()) {
-      alert('업체 코드를 입력하세요.');
-      return;
-    }
-
     setResult('등록 중...');
     try {
-      const msg = await createVendor({ vendorName, vendorTel, vendorCode });
-      formatOutput({ message: msg, vendorName, vendorTel,vendorCode });
+      const msg = await createVendor({ vendorName, vendorTel });
+      formatOutput({ message: msg, vendorName, vendorTel });
       setVendorName('');
       setVendorTel('');
-      setVendorCode('');
     } catch (err) {
       handleError(err);
     }
@@ -173,18 +166,6 @@ export default function VendorTest() {
                 value={vendorTel}
                 onChange={(e) => setVendorTel(e.target.value)}
                 placeholder="연락처 (예: 02-1234-5678)"
-                className="w-full border border-slate-200 p-2 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-sky-500"
-              />
-              <input
-                type="text"
-                value={vendorCode}
-                maxLength={2} 
-                onChange={(e) => {
-                  const rawValue = e.target.value;
-                  const filteredValue = rawValue.replace(/[^a-zA-Z]/g, "");
-                  setVendorCode(filteredValue.toUpperCase());
-                }}
-                placeholder="업체 코드 (예: AA)"
                 className="w-full border border-slate-200 p-2 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-sky-500"
               />
             </div>

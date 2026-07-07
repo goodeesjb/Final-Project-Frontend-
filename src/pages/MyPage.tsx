@@ -5,8 +5,10 @@ import * as userApi from '../api/user';
 import type { UserInfo } from '../api/user';
 import { getMyInquiries } from '../api/inquiry';
 import type { InquiryItem } from '../api/inquiry';
-import { fetchAddresses, saveAddress, deleteAddress } from '../api/address';
-import type { Address, AddressSaveRequest } from '../api/address';
+// import { fetchAddresses, saveAddress, deleteAddress } from '../api/address';
+// import type { Address, AddressSaveRequest } from '../api/address';
+type Address = any;
+type AddressSaveRequest = any;
 import Header from '../components/Header';
 
 type Tab = 'info' | 'profile' | 'password' | 'address' | 'inquiry' | 'withdraw';
@@ -89,17 +91,19 @@ export default function MyPage() {
 
   function loadAddresses() {
     setAddrLoading(true); setAddrError('');
-    fetchAddresses()
-      .then(setAddresses)
-      .catch(e => setAddrError(e instanceof Error ? e.message : '주소를 불러오지 못했습니다.'))
-      .finally(() => setAddrLoading(false));
+    // fetchAddresses()
+    //   .then(setAddresses)
+    //   .catch(e => setAddrError(e instanceof Error ? e.message : '주소를 불러오지 못했습니다.'))
+    //   .finally(() => setAddrLoading(false));
+    setAddresses([]);
+    setAddrLoading(false);
   }
 
   async function handleAddrSave(e: React.FormEvent) {
     e.preventDefault();
     setAddrSaving(true);
     try {
-      await saveAddress(addrForm);
+      // await saveAddress(addrForm);
       setAddrFormOpen(false);
       setAddrForm({ recipient: '', phone: '', zipCode: '', address: '', detailAddress: '', isDefault: false });
       loadAddresses();
@@ -113,7 +117,7 @@ export default function MyPage() {
   async function handleAddrDelete(addressNo: number) {
     if (!confirm('이 배송지를 삭제할까요?')) return;
     try {
-      await deleteAddress(addressNo);
+      // await deleteAddress(addressNo);
       loadAddresses();
     } catch (err: unknown) {
       setAddrError(err instanceof Error ? err.message : '삭제 실패');
