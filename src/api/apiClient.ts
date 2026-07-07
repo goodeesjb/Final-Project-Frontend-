@@ -1,4 +1,4 @@
-const REISSUE_URL = '/api/auth/reissue';
+const REISSUE_URL = 'https://api.justmkt.shop/api/auth/reissue';
 
 export async function fetchWithAuth(url: string, options: RequestInit = {}) {
   // 1. 알아서 토큰 챙겨서 헤더에 달아주기
@@ -10,7 +10,7 @@ export async function fetchWithAuth(url: string, options: RequestInit = {}) {
   };
 
   // 2. 일단 원래 목적지로 API 요청 쏘기
-  let response = await fetch(url, { ...options, headers });
+  let response = await fetch('https://api.justmkt.shop' + url, { ...options, headers });
 
   // 3. 만약 문지기한테 401(만료) 빠꾸를 먹었다면?
   if (response.status === 401) {
@@ -47,7 +47,7 @@ export async function fetchWithAuth(url: string, options: RequestInit = {}) {
           ...headers,
           Authorization: `Bearer ${newAccessToken}`,
         };
-        response = await fetch(url, { ...options, headers: retryHeaders });
+        response = await fetch('https://api.justmkt.shop' + url, { ...options, headers: retryHeaders });
 
       } catch (err) {
         // 교환소에서조차 빠꾸 먹음(리프레시 토큰까지 죽음) -> 완벽한 로그아웃 처리 후 쫓아내기
