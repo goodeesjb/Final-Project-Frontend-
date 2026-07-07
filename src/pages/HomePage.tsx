@@ -9,6 +9,8 @@ import PopupModal from "@/components/PopupModal";
 import BannerSlider from "@/components/BannerSlider";
 import Header from "@/components/Header";
 import AddToCartButton from "@/components/cart/AddToCartButton";
+import StockOverlay from "@/components/cart/StockOverlay";
+import { getImageUrl } from '@/core/utils/image';
 
 export default function Home() {
   const [cartCount, setCartCount] = useState(0);
@@ -41,7 +43,7 @@ export default function Home() {
   };
 
   const handleProductClick = (productId: number) => {
-    navigate(`/product/${productId}`);
+    navigate(`/product?id=${productId}`);
   };
 
   return (
@@ -93,13 +95,14 @@ export default function Home() {
                   <div className="relative w-full h-40 md:h-48 bg-slate-100 overflow-hidden group">
                     {product.productThumbnail ? (
                       <img
-                        src={product.productThumbnail}
+                        src={getImageUrl(product.productThumbnail)}
                         alt={product.productName}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-slate-300 text-xs">이미지 없음</div>
                     )}
+                    <StockOverlay totalStock={product.totalStock} />
                     {product.categoryName && (
                       <div className="absolute top-2 md:top-3 right-2 md:right-3 px-2 md:px-3 py-0.5 md:py-1 rounded-full text-xs font-bold text-white bg-indigo-600">
                         {product.categoryName}

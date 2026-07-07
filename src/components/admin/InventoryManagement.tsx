@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Plus, Pencil, X, AlertTriangle } from 'lucide-react';
 import type { Inventory, InventoryCreateRequest, InventoryUpdateRequest, InventoryHistory } from '@/types';
-import { fetchInventoryList, createInventory, updateInventory, fetchInOutHistory, fetchDisposalHistory } from '@/api/inventory';
+import { fetchInventoryList, createInventory, updateInventory, fetchInOutHistory, fetchDisposalHistory } from '@/features/inventory/api/inventory';
 
 type Tab = 'list' | 'inout' | 'disposal';
 

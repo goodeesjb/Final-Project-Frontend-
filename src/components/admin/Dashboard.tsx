@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { TrendingUp, ShoppingCart, AlertTriangle, MessageSquare, RefreshCw } from 'lucide-react';
 import { fetchOrderList } from '@/api/order';
-import { fetchInventoryList } from '@/api/inventory';
+import { fetchInventoryList } from '@/features/inventory/api/inventory';
 import { getInquiries } from '@/api/inquiry';
 import type { OrderListDto, Inventory } from '@/types';
 import type { InquiryItem } from '@/api/inquiry';

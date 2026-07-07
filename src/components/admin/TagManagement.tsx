@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pencil, Trash2, Check, X } from 'lucide-react';
-import { fetchTags, createTag, updateTag, deleteTag } from '@/api/tag';
+import { fetchTags, createTag, updateTag, deleteTag } from '@/features/product/api/tag';
 import type { Tag, TagRequest } from '@/types';
 
 export default function TagManagement() {

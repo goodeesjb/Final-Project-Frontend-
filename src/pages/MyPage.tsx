@@ -7,6 +7,10 @@ import * as addressApi from '../api/address';
 import type { AddressItem } from '../api/address';
 import { getMyInquiries } from '../api/inquiry';
 import type { InquiryItem } from '../api/inquiry';
+// import { fetchAddresses, saveAddress, deleteAddress } from '../api/address';
+// import type { Address, AddressSaveRequest } from '../api/address';
+type Address = any;
+type AddressSaveRequest = any;
 import Header from '../components/Header';
 
 

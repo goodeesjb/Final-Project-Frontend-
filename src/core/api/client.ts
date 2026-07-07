@@ -12,7 +12,7 @@ export const apiClient = axios.create({
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     // 로컬 스토리지에서 JWT 액세스 토큰을 로드하여 헤더에 주입
-    const token = localStorage.getItem('accessToken');
+    const token = localStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -54,7 +54,7 @@ apiClient.interceptors.response.use(
       
       if (status === 401) {
         // 인증 만료 또는 실패 시 토큰 정리 후 로그인 리다이렉트
-        localStorage.removeItem('accessToken');
+        localStorage.removeItem('token');
         window.location.href = '/login';
       }
       

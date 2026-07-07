@@ -3,12 +3,9 @@ import { Image, Layers, LayoutDashboard, Home, Menu, X, Tag, Building2, List, Sh
 import { useLocation } from 'wouter';
 import BannerManagement from '@/components/admin/BannerManagement';
 import PopupManagement from '@/components/admin/PopupManagement';
-import InventoryManagement from '@/components/admin/InventoryManagement';
-// import CategoryManagement from '@/components/admin/CategoryManagement';
-// import VendorManagement from '@/components/admin/VendorManagement';
-import TagManagement from '@/features/tag/TagManagement';
+import { CategoryConsole } from '@/features/category/components/CategoryConsole';
+import AdminInventoryPage from '@/pages/admin/AdminInventoryPage';
 import OrderManagement from '@/components/admin/OrderManagement';
-// import ProductManagement from '@/components/admin/ProductManagement';
 import DeliveryManagement from '@/components/admin/DeliveryManagement';
 import RefundManagement from '@/components/admin/RefundManagement';
 import Dashboard from '@/components/admin/Dashboard';
@@ -25,11 +22,8 @@ const NAV: { key: Section; label: string; icon: LucideIcon; group?: string }[] =
   { key: 'dashboard', label: '대시보드', icon: PieChart, group: '홈' },
   { key: 'banner', label: '배너 관리', icon: Image, group: '콘텐츠' },
   { key: 'popup', label: '팝업 관리', icon: Layers, group: '콘텐츠' },
-  // { key: 'category', label: '카테고리 관리', icon: List, group: '상품' },
-  // { key: 'vendor', label: '업체 관리', icon: Building2, group: '상품' },
-  { key: 'tag', label: '태그 관리', icon: Tag, group: '상품' },
-  // { key: 'product', label: '상품 관리', icon: Package, group: '상품' },
-  { key: 'inventory', label: '재고 관리', icon: LayoutDashboard, group: '상품' },
+  { key: 'category', label: '카테고리 관리', icon: List, group: '상품' },
+  { key: 'product', label: '상품 관리', icon: Package, group: '상품' },
   { key: 'user', label: '회원 관리', icon: Users, group: '운영' },
   { key: 'order', label: '주문 관리', icon: ShoppingCart, group: '운영' },
   { key: 'delivery', label: '배송 관리', icon: Truck, group: '운영' },
@@ -119,11 +113,8 @@ export default function AdminPage() {
             {section === 'dashboard' && <Dashboard />}
             {section === 'banner' && <BannerManagement />}
             {section === 'popup' && <PopupManagement />}
-            // {section === 'product' && <ProductManagement />}
-            {section === 'inventory' && <InventoryManagement />}
-            // {section === 'category' && <CategoryManagement />}
-            // {section === 'vendor' && <VendorManagement />}
-            {section === 'tag' && <TagManagement />}
+            {section === 'product' && <AdminInventoryPage />}
+            {section === 'category' && <CategoryConsole />}
             {section === 'order' && <OrderManagement />}
             {section === 'user' && <UserManagement />}
             {section === 'delivery' && <DeliveryManagement />}

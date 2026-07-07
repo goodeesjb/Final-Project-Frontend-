@@ -100,6 +100,15 @@ export interface InventoryHistory {
   createdAt: string;
 }
 
+export interface InventoryPage {
+  content: Inventory[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+}
+
+
 // --- Product ---
 export interface Product {
   productId: number;
@@ -113,6 +122,7 @@ export interface Product {
   tags: string[];
   status: 'SALE' | 'HOLD' | 'DELETED';
   type: 'REFRIGERATED' | 'FROZEN' | 'ROOM_TEMP';
+  totalStock: number;
 }
 
 export interface ProductRequest {
@@ -159,12 +169,14 @@ export interface CategoryUpdateRequest {
 export interface Vendor {
   vendorId: number;
   vendorName: string;
+  vendorCode: string;
   vendorTel: string | null;
   status: 'ACTIVE' | 'INACTIVE';
 }
 
 export interface VendorRequest {
   vendorName: string;
+  vendorCode: string;
   vendorTel: string;
 }
 
@@ -195,6 +207,7 @@ export interface ProductOption {
   skuCode: string;
   isPromotion: boolean;
   optionStock: number;
+  safetyQuantity: number;
 }
 
 export interface AddCartItemRequest {
@@ -250,11 +263,14 @@ export interface OrderHistoryDto {
 }
 
 export interface OrderDetailDto {
+  orderSeq: number;
+  productId: number;
   productName: string;
   optionName: string | null;
   price: number;
   quantity: number;
   subtotal: number;
+  hasReview: boolean;
 }
 
 // --- Delivery ---
@@ -309,3 +325,30 @@ export interface KakaoPayReadyResponse {
   next_redirect_mobile_url: string;
   created_at: string;
 }
+
+// --- Review ---
+export interface ReviewCreateRequest {
+  productId: number;
+  orderSeq: number;
+  rating: number;
+  content: string;
+}
+
+export interface ReviewResponse {
+  reviewId: number;
+  content: string;
+  writer: string;
+  writerLoginId: string | null;
+  rating: number;
+  createdAt: string;
+  optionName?: string;
+}
+
+export interface ReviewPage {
+  content: ReviewResponse[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+}
+

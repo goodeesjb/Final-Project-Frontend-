@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pencil, Trash2, X } from 'lucide-react';
-import { fetchCategoryTreeAdmin, createCategory, updateCategory, deleteCategory } from '@/api/category';
+import { fetchCategoryTreeAdmin, createCategory, updateCategory, deleteCategory } from '@/features/category/api/category';
 import type { Category, CategoryCreateRequest, CategoryUpdateRequest } from '@/types';
 
 function flattenTree(list: Category[], depth = 0): Array<Category & { depth: number }> {

@@ -11,6 +11,10 @@ import MyPage from './pages/MyPage';
 import CustomerServicePage from './pages/CustomerServicePage';
 import SearchPage from './pages/SearchPage';
 import ChatWidget from './components/ChatWidget';
+import { CategoryConsole } from './features/category/components/CategoryConsole';
+import AdminInventoryPage from './pages/admin/AdminInventoryPage';
+import { ProductDetailPage } from './features/product/components/ProductDetailPage';
+
 
 function AdminRoute() {
   const stored = localStorage.getItem('grmarket_user');
@@ -33,8 +37,11 @@ function App() {
         <Route path="/login" component={LoginPage} />
         <Route path="/mypage" component={MyPage} />
         <Route path="/customer-service" component={CustomerServicePage} />
+        <Route path="/admin/category" component={CategoryConsole} />
+        <Route path="/admin/inventory" component={AdminInventoryPage} />
         <Route path="/search" component={SearchPage} />
         <Route path="/" component={HomePage} />
+        <Route path="/product" component={ProductDetailPage}/>
       </Switch>
       <ChatWidget />
     </Router>
@@ -42,3 +49,5 @@ function App() {
 }
 
 export default App;
+
+

@@ -1,9 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { ShoppingCart, Search, Menu, X, User, LogOut, LogIn, ChevronDown, Package, Truck, Shield, ShoppingBag, LayoutGrid } from 'lucide-react';
 import { useLocation } from 'wouter';
-import { fetchProducts } from '@/api/product';
-import type { Product } from '@/types';
+import CategoryDropdown from '../features/category/components/CategoryDropdown';
+import './Header.css';
 import * as authApi from '../api/auth';
+import { fetchProducts } from '../api/product';
+import type { Product } from '../types';
+import { getImageUrl } from '../core/utils/image';
 
 interface UserInfo {
   loginId: string;
@@ -41,11 +44,12 @@ export default function Header({ cartCount = 0 }: Props) {
   const [, navigate] = useLocation();
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [dropdownResults, setDropdownResults] = useState<Product[]>([]);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [dropdownResults, setDropdownResults] = useState<Product[]>([]);
   const [dropdownLoading, setDropdownLoading] = useState(false);
+
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const debounceRef = useRef<any>(null);
 
   useEffect(() => {
     function readUser() {
@@ -126,7 +130,7 @@ export default function Header({ cartCount = 0 }: Props) {
   function handleDropdownItemClick(product: Product) {
     setDropdownOpen(false);
     setSearchQuery(product.productName);
-    navigate(`/search?q=${encodeURIComponent(product.productName)}`);
+    navigate(`/product?id=${product.productId}`);
   }
 
   return (
@@ -192,7 +196,7 @@ export default function Header({ cartCount = 0 }: Props) {
                   >
                     <div className="w-10 h-10 flex-shrink-0 rounded-lg bg-slate-100 overflow-hidden">
                       {product.productThumbnail ? (
-                        <img src={product.productThumbnail} alt={product.productName} className="w-full h-full object-cover" />
+                        <img src={getImageUrl(product.productThumbnail)} alt={product.productName} className="w-full h-full object-cover" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-slate-300 text-[10px]">없음</div>
                       )}
@@ -317,19 +321,28 @@ export default function Header({ cartCount = 0 }: Props) {
       <div className="bg-white border-b border-slate-100">
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex items-center gap-1">
-            {/* 카테고리 드롭다운 버튼 */}
-            <button
-              onClick={() => setCategoryOpen(v => !v)}
-              className={`flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors border-b-2 ${
-                categoryOpen
-                  ? 'text-sky-600 border-sky-500 bg-sky-50'
-                  : 'text-slate-600 border-transparent hover:text-sky-600 hover:bg-sky-50 hover:border-sky-500'
-              }`}
+            {/* 카테고리 드롭다운 래퍼 */}
+            <div 
+              className="relative"
+              onMouseEnter={() => setCategoryOpen(true)}
+              onMouseLeave={() => setCategoryOpen(false)}
             >
-              <LayoutGrid className="w-4 h-4" />
-              카테고리
-              <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${categoryOpen ? 'rotate-180' : ''}`} />
-            </button>
+              <button
+                onClick={() => setCategoryOpen(v => !v)}
+                className={`flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors border-b-2 ${
+                  categoryOpen
+                    ? 'text-sky-600 border-sky-500 bg-sky-50'
+                    : 'text-slate-600 border-transparent hover:text-sky-600 hover:bg-sky-50 hover:border-sky-500'
+                }`}
+              >
+                <LayoutGrid className="w-4 h-4" />
+                카테고리
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${categoryOpen ? 'rotate-180' : ''}`} />
+              </button>
+
+              {/* 프리미엄 카테고리 드롭다운 패널 */}
+              <CategoryDropdown isOpen={categoryOpen} onClose={() => setCategoryOpen(false)} />
+            </div>
 
             <div className="w-px h-5 bg-slate-200 mx-1" />
 
@@ -352,26 +365,6 @@ export default function Header({ cartCount = 0 }: Props) {
             </button>
           </div>
         </div>
-
-        {/* 카테고리 드롭다운 패널 */}
-        {categoryOpen && (
-          <div className="border-t border-slate-100 bg-white shadow-md">
-            <div className="max-w-7xl mx-auto px-6 py-4">
-              <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
-                {CATEGORIES.map(cat => (
-                  <button
-                    key={cat.id}
-                    onClick={() => setCategoryOpen(false)}
-                    className="flex flex-col items-center gap-1.5 p-3 rounded-xl hover:bg-sky-50 hover:shadow-sm transition-all duration-150 active:scale-95"
-                  >
-                    <span className="text-2xl">{cat.icon}</span>
-                    <span className="text-xs font-semibold text-slate-700">{cat.name}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
       </div>
 
       {/* 모바일 메뉴 */}
