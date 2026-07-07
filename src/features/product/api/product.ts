@@ -13,8 +13,8 @@ export async function fetchProducts(params: any): Promise<ProductPage> {
 }
 
 // 상품 상세 조회
-export async function fetchProductDetail(id: number): Promise<Product> {
-  return apiClient.get<any, Product>(`${BASE}/${id}`);
+export async function fetchProductDetail(id: number): Promise<ProductDetail> {
+  return apiClient.get<any, ProductDetail>(`${BASE}/${id}`);
 }
 
 // 상품 등록 (Multipart Form Data)

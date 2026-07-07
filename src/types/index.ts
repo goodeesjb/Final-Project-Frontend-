@@ -152,6 +152,7 @@ export interface Category {
   sortOrder?: number;
   status: string | null;
   subCategory?: Category[];
+  children?: Category[];
 }
 
 export interface CategoryCreateRequest {
@@ -176,7 +177,7 @@ export interface Vendor {
 
 export interface VendorRequest {
   vendorName: string;
-  vendorCode: string;
+  vendorCode?: string;
   vendorTel: string;
 }
 
@@ -229,6 +230,8 @@ export interface OrderListDto {
   deliveryStatus: string | null;
   createdAt: string;
   orderStatus: string;
+  trackingNo?: string | null;
+  paymentGroupNo?: string;
 }
 
 export interface OrderReceiptDto {
@@ -297,7 +300,7 @@ export interface RefundListDto {
 export interface RefundRequestDto {
   orderNo: string;
   paymentId: number;
-  refundType: 'CANCEL' | 'REFUND';
+  refundType: 'CANCEL' | 'REFUND' | 'SHIPPING_REFUND';
   refundAmount: number;
   reason: string;
 }

@@ -1,4 +1,4 @@
-import type { ApiResponse, Popup, PopupRequest } from '../types';
+import type { ApiResponse, Popup, PopupRequest } from '../../../types';
 
 const BASE = '/api/admin/popup';
 

@@ -94,7 +94,7 @@ export default function MyPage() {
           setProfileForm({ email: data.email ?? '', phone: data.phone ?? '' });
         } else {
           const storedData = JSON.parse(localStorage.getItem('grmarket_user') ?? '{}');
-          setUserInfo({ loginId: storedData.loginId ?? '', name: storedData.name ?? '', email: null, phone: null, createdAt: '' });
+          setUserInfo({ loginId: storedData.loginId ?? '', name: storedData.name ?? '', email: null, phone: null, createdAt: '', role: storedData.role ?? 'USER' });
         }
       })
       .catch((err) => {

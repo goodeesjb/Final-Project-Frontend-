@@ -25,7 +25,7 @@ import { getImageUrl } from '../../../core/utils/image';
 
 
 interface OptionListStepProps {
-  selectedProduct: Product | null;
+  selectedProduct: any | null;
   selectedOption: ProductOption | null;
   setSelectedOption: (opt: ProductOption | null) => void;
   addLog: (type: 'info' | 'success' | 'error', message: string) => void;
@@ -60,6 +60,7 @@ interface OptionListStepProps {
   handleUpdateOption: (optId: number) => void;
   handleDeleteOption: (optId: number, optName: string) => void;
   handleRestoreOption: (optId: number, optName: string) => void;
+  refreshTrigger?: number;
 }
 
 export function OptionListStep({
@@ -68,6 +69,7 @@ export function OptionListStep({
   setSelectedOption,
   addLog,
   refreshStockStatus,
+  refreshTrigger,
 
   options,
   loadingOptions,
@@ -262,7 +264,7 @@ export function OptionListStep({
             {!isProductInfoCollapsed && selectedProduct.tags && selectedProduct.tags.length > 0 && (
               <div className="flex items-center gap-1 w-full overflow-hidden pt-1 border-t border-slate-200/50 min-w-0">
                 <div className="truncate text-[9px] text-slate-500 font-semibold whitespace-nowrap w-full block">
-                  {selectedProduct.tags.map(t => `#${t}`).join(' ')}
+                  {selectedProduct.tags.map((t: string) => `#${t}`).join(' ')}
                 </div>
               </div>
             )}

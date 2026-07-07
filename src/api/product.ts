@@ -1,5 +1,5 @@
 import { apiClient } from '../core/api/client';
-import type { ApiResponse, Product, ProductRequest, ProductPage, ProductOption } from '../types';
+import type { ApiResponse, Product, ProductPage } from '../types';
 
 const BASE = '/api/v1/products';
 

@@ -220,14 +220,14 @@ export const ProductDetailPage: React.FC = () => {
                 <div className="grid grid-cols-2 gap-3">
                   <button 
                     className="flex items-center justify-center gap-2 border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 font-bold py-3 px-4 rounded-xl transition text-sm"
-                    disabled={product.totalStock === 0 || (selectedOption && selectedOption.optionStock === 0)}
+                    disabled={product.totalStock === 0 || selectedOption?.optionStock === 0}
                   >
                     <ShoppingCart size={18} />
                     장바구니
                   </button>
                   <button 
                     className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl transition text-sm disabled:bg-gray-300"
-                    disabled={product.totalStock === 0 || (selectedOption && selectedOption.optionStock === 0)}
+                    disabled={product.totalStock === 0 || selectedOption?.optionStock === 0}
                   >
                     <CreditCard size={18} />
                     {product.totalStock === 0 ? '품절되었습니다' : '바로 구매'}

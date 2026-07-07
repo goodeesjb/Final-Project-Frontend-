@@ -38,7 +38,9 @@ function App() {
         <Route path="/mypage" component={MyPage} />
         <Route path="/customer-service" component={CustomerServicePage} />
         <Route path="/admin/category" component={CategoryConsole} />
-        <Route path="/admin/inventory" component={AdminInventoryPage} />
+        <Route path="/admin/inventory">
+          <AdminInventoryPage />
+        </Route>
         <Route path="/search" component={SearchPage} />
         <Route path="/" component={HomePage} />
         <Route path="/product" component={ProductDetailPage}/>

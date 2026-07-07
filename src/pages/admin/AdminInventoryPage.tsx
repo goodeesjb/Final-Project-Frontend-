@@ -21,7 +21,7 @@ interface AdminInventoryPageProps {
 
 export default function AdminInventoryPage({ lowStockLink, clearLowStockLink }: AdminInventoryPageProps) {
   // --- 공유 상태 ---
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<any | null>(null);
   const [selectedOption, setSelectedOption] = useState<any | null>(null);
 
   // 마스터 데이터
@@ -42,11 +42,11 @@ export default function AdminInventoryPage({ lowStockLink, clearLowStockLink }: 
   const [showConsole, setShowConsole] = useState(false);
 
   // 콘솔 로그 상태
-  const [logs, setLogs] = useState<{ id: string; time: string; type: 'info' | 'success' | 'error'; message: string }[]>([]);
+  const [logs, setLogs] = useState<{ id: string; time: string; type: 'info' | 'success' | 'error' | 'warning'; message: string }[]>([]);
 
 
   // --- 로그 기록 함수 ---
-  const addLog = (type: 'info' | 'success' | 'error', message: string) => {
+  const addLog = (type: 'info' | 'success' | 'error' | 'warning', message: string) => {
     const time = new Date().toLocaleTimeString('ko-KR', { hour12: false });
     
     // 에러 발생 시 공통 경고창(alert)을 실행하여 관리자에게 명시적으로 알림

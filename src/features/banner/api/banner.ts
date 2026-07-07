@@ -1,4 +1,4 @@
-import type { ApiResponse, Banner, BannerRequest } from '../types';
+import type { ApiResponse, Banner, BannerRequest } from '../../../types';
 
 const BASE = '/api/admin/banner';
 
