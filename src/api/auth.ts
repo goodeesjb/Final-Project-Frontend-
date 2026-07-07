@@ -1,6 +1,6 @@
 import { fetchWithAuth } from './apiClient';
 
-const BASE = '/api/auth';
+const BASE = 'https://api.justmkt.shop/api/auth';
 
 export interface LoginResult {
   loginId: string;
