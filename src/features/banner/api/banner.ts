@@ -1,6 +1,6 @@
 import type { ApiResponse, Banner, BannerRequest } from '../../../types';
 
-const BASE = '/api/admin/banner';
+const BASE = 'https://api.justmkt.shop/api/admin/banner';
 
 async function safeJson<T>(res: Response): Promise<ApiResponse<T>> {
   const text = await res.text();

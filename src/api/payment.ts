@@ -1,6 +1,6 @@
 import type { ApiResponse, KakaoPayReadyRequest, KakaoPayReadyResponse } from '../types';
 
-const BASE = '/api/v1/user/payment';
+const BASE = 'https://api.justmkt.shop/api/v1/user/payment';
 
 async function safeJson<T>(res: Response): Promise<ApiResponse<T>> {
   const text = await res.text();

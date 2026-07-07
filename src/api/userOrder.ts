@@ -1,6 +1,6 @@
 import type { ApiResponse, OrderHistoryDto, OrderDetailDto } from '../types';
 
-const BASE = '/api/v1/user/orders';
+const BASE = 'https://api.justmkt.shop/api/v1/user/orders';
 
 async function safeJson<T>(res: Response): Promise<ApiResponse<T>> {
   const text = await res.text();
