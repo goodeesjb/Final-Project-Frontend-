@@ -3,10 +3,12 @@ import type { InternalAxiosRequestConfig, AxiosResponse } from 'axios';
 import type { ApiResponse } from '../../types';
 
 // API 기본 인스턴스 생성
-export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '',
-  timeout: 10000,
-});
+    export const apiClient = axios.create({
+      // 🌟 깃허브 시크릿 누락 문제를 우회하기 위해 직접 진짜 도메인을 주입합니다!
+      baseURL: 'https://api.justmkt.shop',
+      timeout: 10000,
+    });
+
 
 // 1. 요청 인터셉터: JWT 액세스 토큰 자동 주입 및 Content-Type 동적 처리
 apiClient.interceptors.request.use(
