@@ -24,7 +24,10 @@ jobs:
       # 3. 라이브러리 설치
       - name: Install dependencies
         run: npm ci
-
+      # 3-1. 시크릿 환경 변수 굽기
+      - name: Create Production .env File
+        run: |
+          echo "VITE_API_URL=${{ secrets.VITE_API_URL }}" > .env.production
       # 4. 프로젝트 빌드 (dist 또는 build 폴더 생성)
       - name: Build project
         run: npm run build
