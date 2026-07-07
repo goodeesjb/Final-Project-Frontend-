@@ -1,6 +1,6 @@
 import type { ApiResponse, CartItem, AddCartItemRequest } from '../types';
 
-const BASE = '/api/v1/user/cart';
+const BASE = 'https://api.justmkt.shop/api/v1/user/cart';
 
 export async function fetchCart(): Promise<CartItem[]> {
   const res = await fetch(BASE);

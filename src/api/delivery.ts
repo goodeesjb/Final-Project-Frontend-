@@ -1,7 +1,7 @@
 import type { ApiResponse } from '../types';
 
-const BASE_ADMIN = '/api/v1/admin/delivery';
-const BASE_USER = '/api/v1/user/delivery';
+const BASE_ADMIN = 'https://api.justmkt.shop/api/v1/admin/delivery';
+const BASE_USER = 'https://api.justmkt.shop/api/v1/user/delivery';
 
 async function safeJson<T>(res: Response): Promise<ApiResponse<T>> {
   const text = await res.text();

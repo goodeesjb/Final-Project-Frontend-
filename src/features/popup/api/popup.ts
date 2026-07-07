@@ -1,6 +1,6 @@
 import type { ApiResponse, Popup, PopupRequest } from '../../../types';
 
-const BASE = '/api/admin/popup';
+const BASE = 'https://api.justmkt.shop/api/admin/popup';
 
 async function safeJson<T>(res: Response): Promise<ApiResponse<T>> {
   const text = await res.text();

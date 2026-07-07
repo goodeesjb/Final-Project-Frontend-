@@ -1,5 +1,5 @@
-const USER_BASE = '/api/inquiry';
-const ADMIN_BASE = '/api/admin/inquiry';
+const USER_BASE = 'https://api.justmkt.shop/api/inquiry';
+const ADMIN_BASE = 'https://api.justmkt.shop/api/admin/inquiry';
 
 export interface InquiryItem {
   inquiryId: number;
@@ -42,7 +42,7 @@ export async function getInquiries(status?: string): Promise<InquiryItem[]> {
 
 // 내 문의 목록 (유저)
 export async function getMyInquiries(loginId: string): Promise<InquiryItem[]> {
-  const res = await fetch(`/api/inquiry/my?loginId=${encodeURIComponent(loginId)}`);
+  const res = await fetch(`https://api.justmkt.shop/api/inquiry/my?loginId=${encodeURIComponent(loginId)}`);
   if (!res.ok) throw new Error('문의 내역을 불러오지 못했습니다.');
   const json = await res.json();
   return json.data;

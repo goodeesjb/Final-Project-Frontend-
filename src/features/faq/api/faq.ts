@@ -1,5 +1,5 @@
-const BASE = '/api/faq';
-const ADMIN_BASE = '/api/admin/faq';
+const BASE = 'https://api.justmkt.shop/api/faq';
+const ADMIN_BASE = 'https://api.justmkt.shop/api/admin/faq';
 
 export interface FaqDto {
   faqId: number;
