@@ -19,6 +19,7 @@ interface ProductListStepProps {
   addLog: (type: 'info' | 'success' | 'error', message: string) => void;
   refreshTrigger?: number;
   onOpenVendorModal: () => void;
+  lowStockLink?: { productId: number; productOptionId: number | null } | null;
 }
 
 export function ProductListStep({
@@ -28,7 +29,8 @@ export function ProductListStep({
   vendorList,
   addLog,
   refreshTrigger,
-  onOpenVendorModal
+  onOpenVendorModal,
+  lowStockLink
 }: ProductListStepProps) {
   const thumbnailInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -50,6 +52,25 @@ export function ProductListStep({
     handleDeleteProduct,
     handleRestoreProduct
   } = useProductList(addLog, refreshTrigger);
+
+  // 💡 [추가] 대시보드 재고부족 링크 클릭 시 해당 상품 자동 선택 및 포커싱 이펙트
+  useEffect(() => {
+    if (lowStockLink && products && products.length > 0) {
+      const foundProduct = products.find(p => p.productId === lowStockLink.productId);
+      if (foundProduct) {
+        if (selectedProduct?.productId !== foundProduct.productId) {
+          fetchProductDetail(foundProduct.productId)
+            .then(detail => {
+              setSelectedProduct(detail);
+              addLog('success', `[재고부족 링크 연동] 상품 '${foundProduct.productName}' 자동 활성화 완료.`);
+            })
+            .catch(err => {
+              console.error('링크 연동 상품 상세 로드 실패', err);
+            });
+        }
+      }
+    }
+  }, [lowStockLink, products, setSelectedProduct]);
 
   // 모달용 상태 (1단계 캡슐화)
   const [showProductModal, setShowProductModal] = useState(false);
@@ -259,7 +280,7 @@ export function ProductListStep({
   };
 
   return (
-  <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col h-full min-h-[550px]">
+  <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col h-[480px] lg:h-[calc(100vh-240px)] min-h-[450px]">
     <div className="flex justify-between items-center mb-4 select-none">
       <div className="flex items-center gap-2">
         <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
@@ -276,7 +297,7 @@ export function ProductListStep({
       {/* 🛠️ 우측 툴바 버튼 그룹 */}
       <div className="flex items-center gap-1.5">
         {/* 🔥 새롭게 추가된 업체 관리 버튼 */}
-        <Tooltip content="공급 업체 및 수수료 관리">
+        <Tooltip content="업체 관리">
           <button
             onClick={onOpenVendorModal} // 부모로부터 전달받은 모달 오픈 함수 실행
             className="p-2 border border-slate-200 bg-white hover:bg-slate-50 hover:text-indigo-600 text-slate-600 rounded-lg transition-all flex items-center justify-center w-9 h-9 shadow-sm"
@@ -397,7 +418,7 @@ export function ProductListStep({
                     console.error('상품 상세 동기화 실패', err);
                   }
                 }}
-                className={`p-3 rounded-xl border transition-all cursor-pointer flex justify-between items-center group ${
+                className={`p-3 rounded-xl border transition-all cursor-pointer flex justify-between items-center group relative ${
                   isSelected
                     ? 'bg-indigo-50/70 border-indigo-500/50 shadow-sm ring-1 ring-indigo-500/20'
                     : isDeleted
@@ -461,7 +482,7 @@ export function ProductListStep({
                 </div>
                 
                 <div className="flex items-center gap-1">
-                  <div className="hidden group-hover:flex gap-1 transition-all">
+                  <div className="hidden group-hover:flex gap-1 absolute right-8 top-1/2 -translate-y-1/2 z-10">
                     {isDeleted ? (
                       <Tooltip content="판매 복구">
                         <button
@@ -469,9 +490,9 @@ export function ProductListStep({
                             e.stopPropagation();
                             onRestoreProduct(p.productId, p.productName);
                           }}
-                          className="p-1 rounded-lg border transition-all flex items-center justify-center w-5 h-5 border-slate-200 bg-white hover:bg-emerald-50 text-slate-500 hover:text-emerald-600 shadow-sm"
+                          className="p-1 text-slate-400 hover:text-emerald-600 transition-colors flex items-center justify-center"
                         >
-                          <RotateCcw size={12} />
+                          <RotateCcw size={13} />
                         </button>
                       </Tooltip>
                     ) : (
@@ -484,9 +505,9 @@ export function ProductListStep({
                               setHasPreviewOpened(false);
                               setShowProductModal(true);
                             }}
-                            className="p-1 rounded-lg border transition-all flex items-center justify-center w-5 h-5 border-slate-200 bg-white hover:bg-amber-50 text-slate-500 hover:text-amber-600 shadow-sm"
+                            className="p-1 text-slate-400 hover:text-amber-600 transition-colors flex items-center justify-center"
                           >
-                            <Edit size={12} />
+                            <Edit size={13} />
                           </button>
                         </Tooltip>
                         <Tooltip content="판매 중지(삭제)">
@@ -495,9 +516,9 @@ export function ProductListStep({
                               e.stopPropagation();
                               onDeleteProduct(p.productId, p.productName);
                             }}
-                            className="p-1 rounded-lg border transition-all flex items-center justify-center w-5 h-5 border-slate-200 bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 shadow-sm"
+                            className="p-1 text-slate-400 hover:text-rose-600 transition-colors flex items-center justify-center"
                           >
-                            <Trash2 size={12} />
+                            <Trash2 size={13} />
                           </button>
                         </Tooltip>
                       </>

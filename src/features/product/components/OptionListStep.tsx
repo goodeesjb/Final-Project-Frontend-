@@ -165,7 +165,7 @@ export function OptionListStep({
   };
 
   return (
-    <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col h-full min-h-[550px]">
+    <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col h-[480px] lg:h-[calc(100vh-240px)] min-h-[450px]">
       <div className="flex justify-between items-center mb-4 select-none">
         <div className="flex items-center gap-2">
           <div className="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
@@ -311,7 +311,7 @@ export function OptionListStep({
                     onClick={() => {
                       setSelectedOption(opt);
                     }}
-                    className={`p-3 rounded-xl border transition-all cursor-pointer flex justify-between items-center group ${
+                    className={`p-3 rounded-xl border transition-all cursor-pointer flex justify-between items-center group relative ${
                       isSelected
                         ? 'bg-emerald-50/60 border-emerald-500/50 shadow-sm ring-1 ring-emerald-500/20'
                         : opt.isDeleted
@@ -322,11 +322,11 @@ export function OptionListStep({
                     }`}
                   >
                     <div className="space-y-0.5">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1.5 flex-wrap">
                         <span className={`font-bold text-xs sm:text-sm ${opt.isDeleted ? 'text-slate-500 line-through' : 'text-slate-700'}`}>
                           {opt.optionName}
                         </span>
-                        <span className="text-[8px] text-slate-400/80 tracking-wider">{opt.skuCode}</span>
+                        <span className="text-[8px] text-slate-400/80 tracking-wider font-mono">SKU:{opt.skuCode}</span>
                         {opt.isPromotion && (
                           <span className="px-1.5 py-0.5 bg-rose-50 border border-rose-200 text-rose-600 rounded text-[9px] font-bold">
                             프로모션
@@ -352,13 +352,11 @@ export function OptionListStep({
                           )}
                         </span>
                       </div>
-
-
                     </div>
 
                     <div className="flex items-center gap-1">
                       {!opt.isDeleted ? (
-                        <div className="hidden group-hover:flex gap-1 transition-all">
+                        <div className="hidden group-hover:flex gap-1 absolute right-8 top-1/2 -translate-y-1/2 z-10">
                           <Tooltip content="옵션 수정">
                             <button
                               onClick={(e) => {
@@ -369,9 +367,9 @@ export function OptionListStep({
                                 setEditOptIsPromotion(opt.isPromotion);
                                 setEditOptSafetyQuantity(String(opt.safetyQuantity));
                               }}
-                              className="p-1 hover:bg-amber-100 text-slate-400 hover:text-amber-700 rounded transition-colors flex items-center justify-center w-5 h-5"
+                              className="p-1 text-slate-400 hover:text-amber-600 transition-colors flex items-center justify-center"
                             >
-                              <Edit size={12} />
+                              <Edit size={13} />
                             </button>
                           </Tooltip>
                           <Tooltip content="옵션 삭제">
@@ -380,24 +378,26 @@ export function OptionListStep({
                                 e.stopPropagation();
                                 handleDeleteOption(opt.productOptionId, opt.optionName);
                               }}
-                              className="p-1 hover:bg-rose-100 text-slate-400 hover:text-rose-700 rounded transition-colors flex items-center justify-center w-5 h-5"
+                              className="p-1 text-slate-400 hover:text-rose-600 transition-colors flex items-center justify-center"
                             >
-                              <Trash2 size={12} />
+                              <Trash2 size={13} />
                             </button>
                           </Tooltip>
                         </div>
                       ) : (
-                        <Tooltip content="삭제된 옵션 판매 복구">
-                          <button
-                            onClick={(e) => {
+                        <div className="hidden group-hover:flex gap-1 absolute right-8 top-1/2 -translate-y-1/2 z-10">
+                          <Tooltip content="삭제된 옵션 판매 복구">
+                            <button
+                              onClick={(e) => {
                                 e.stopPropagation();
                                 handleRestoreOption(opt.productOptionId, opt.optionName);
-                            }}
-                            className="p-1 hover:bg-indigo-100 text-slate-505 hover:text-indigo-700 rounded transition-colors border border-indigo-100 bg-indigo-50/50 shadow-sm flex items-center justify-center w-5 h-5"
-                          >
-                            <RotateCcw size={12} />
-                          </button>
-                        </Tooltip>
+                              }}
+                              className="p-1 text-slate-400 hover:text-emerald-600 transition-colors flex items-center justify-center"
+                            >
+                              <RotateCcw size={13} />
+                            </button>
+                          </Tooltip>
+                        </div>
                       )}
                       <ChevronRight size={14} className={isSelected ? 'text-emerald-600' : 'text-slate-400'} />
                     </div>

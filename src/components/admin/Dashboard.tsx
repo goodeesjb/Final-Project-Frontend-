@@ -61,7 +61,7 @@ function StatCard({
   );
 }
 
-export default function Dashboard() {
+export default function Dashboard({ onLowStockClick }: { onLowStockClick?: (productId: number, productOptionId: number | null) => void }) {
   const [orders, setOrders] = useState<OrderListDto[]>([]);
   const [inventory, setInventory] = useState<Inventory[]>([]);
   const [inquiries, setInquiries] = useState<InquiryItem[]>([]);
@@ -86,7 +86,51 @@ export default function Dashboard() {
   const todayOrders = orders.filter(o => o.createdAt && isToday(o.createdAt));
   const todaySales = todayOrders.reduce((sum, o) => sum + (o.totalAmount ?? 0), 0);
   const todayOrderCount = todayOrders.length;
-  const lowStockItems = inventory.filter(i => i.lowStock);
+  // 상품 옵션 단위로 재고 부족 그룹화 계산
+  interface LowStockOptionItem {
+    optionKey: string;
+    productId: number;
+    productOptionId: number | null;
+    productName: string;
+    optionName: string | null;
+    totalStock: number;
+    safetyQuantity: number;
+    lowStock: boolean;
+  }
+
+  const groupedLowStockOptions = (() => {
+    const map = new Map<string, LowStockOptionItem>();
+    for (const item of inventory) {
+      const key = item.productOptionId ? `opt-${item.productOptionId}` : `prod-${item.productId}`;
+      const existing = map.get(key);
+      if (existing) {
+        existing.totalStock += item.stockQuantity;
+        existing.safetyQuantity = Math.max(existing.safetyQuantity, item.safetyQuantity);
+      } else {
+        map.set(key, {
+          optionKey: key,
+          productId: item.productId,
+          productOptionId: item.productOptionId,
+          productName: item.productName,
+          optionName: item.optionName,
+          totalStock: item.stockQuantity,
+          safetyQuantity: item.safetyQuantity,
+          lowStock: false
+        });
+      }
+    }
+    return Array.from(map.values())
+      .map(opt => {
+        opt.lowStock = opt.totalStock <= opt.safetyQuantity;
+        return opt;
+      })
+      .filter(opt => opt.lowStock);
+  })();
+
+  const totalOptionsCount = new Set(
+    inventory.map(item => item.productOptionId ? `opt-${item.productOptionId}` : `prod-${item.productId}`)
+  ).size;
+
   const pendingInquiries = inquiries.filter(i => i.status === 'PENDING');
   const recentInquiries = [...inquiries]
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
@@ -132,10 +176,10 @@ export default function Dashboard() {
         />
         <StatCard
           label="재고 부족 상품"
-          value={loading ? '...' : `${lowStockItems.length}개`}
-          sub={`전체 재고 ${inventory.length}종`}
+          value={loading ? '...' : `${groupedLowStockOptions.length}개`}
+          sub={`전체 재고 ${totalOptionsCount}종`}
           icon={AlertTriangle}
-          color={lowStockItems.length > 0 ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}
+          color={groupedLowStockOptions.length > 0 ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}
         />
         <StatCard
           label="미답변 문의"
@@ -204,34 +248,38 @@ export default function Dashboard() {
         <div className="bg-white rounded-xl border border-slate-200 p-5">
           <h3 className="font-semibold text-slate-700 mb-4 flex items-center gap-2">
             재고 부족 알림
-            {lowStockItems.length > 0 && (
+            {groupedLowStockOptions.length > 0 && (
               <span className="bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
-                {lowStockItems.length}
+                {groupedLowStockOptions.length}
               </span>
             )}
           </h3>
           {loading ? (
             <p className="text-sm text-slate-400">로딩 중...</p>
-          ) : lowStockItems.length === 0 ? (
+          ) : groupedLowStockOptions.length === 0 ? (
             <div className="text-center py-8">
               <p className="text-2xl mb-1">✅</p>
               <p className="text-sm text-slate-400">재고 부족 상품 없음</p>
             </div>
           ) : (
             <ul className="space-y-2 max-h-64 overflow-y-auto">
-              {lowStockItems.map(item => (
+              {groupedLowStockOptions.map(item => (
                 <li
-                  key={item.inventoryId}
-                  className="flex items-center justify-between p-2.5 bg-red-50 rounded-lg border border-red-100"
+                  key={item.optionKey}
+                  onClick={() => onLowStockClick?.(item.productId, item.productOptionId)}
+                  className="flex items-center justify-between p-2.5 bg-red-50 rounded-lg border border-red-100 cursor-pointer hover:bg-red-100 transition-colors"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-slate-700 truncate">{item.productName}</p>
+                    <p className="text-sm font-medium text-slate-700 truncate">
+                      {item.productName}
+                      {item.optionName && <span className="text-xs text-slate-500 ml-1">({item.optionName})</span>}
+                    </p>
                     <p className="text-xs text-slate-400">
                       안전재고 {item.safetyQuantity}개
                     </p>
                   </div>
                   <span className="ml-2 text-sm font-bold text-red-600 whitespace-nowrap">
-                    {item.stockQuantity}개
+                    {item.totalStock}개
                   </span>
                 </li>
               ))}

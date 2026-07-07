@@ -244,7 +244,7 @@ export const InventoryColumn: React.FC<InventoryColumnProps> = ({
   const totalStock = selectedOption?.optionStock ?? 0;
 
   return (
-    <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col h-full min-h-[550px] text-slate-800">
+    <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col h-[480px] lg:h-[calc(100vh-240px)] min-h-[450px] text-slate-800">
       <div className="flex justify-between items-center mb-4">
         <div className="flex items-center gap-2">
           <div className="p-2 bg-amber-50 text-amber-600 rounded-lg">
@@ -428,13 +428,13 @@ export const InventoryColumn: React.FC<InventoryColumnProps> = ({
                                   : { inventoryId: b.inventoryId, type: 'edit' }
                               );
                             }}
-                            className={`p-1 rounded-lg border transition-all flex items-center justify-center w-5 h-5 ${
+                            className={`p-1 transition-colors flex items-center justify-center ${
                               isEditOpen
-                                ? 'bg-amber-600 border-amber-600 text-white'
-                                : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-500 hover:text-slate-800'
+                                ? 'text-amber-600 font-bold'
+                                : 'text-slate-400 hover:text-amber-600'
                             }`}
                           >
-                            <Edit size={10} />
+                            <Edit size={13} />
                           </button>
                         </Tooltip>
 
@@ -455,15 +455,15 @@ export const InventoryColumn: React.FC<InventoryColumnProps> = ({
                               }
                             }}
                             disabled={isZeroStock}
-                            className={`p-1 rounded-lg border transition-all flex items-center justify-center w-5 h-5 ${
+                            className={`p-1 transition-colors flex items-center justify-center ${
                               isZeroStock
-                                ? 'opacity-40 cursor-not-allowed border-slate-100 bg-slate-50 text-slate-300'
+                                ? 'opacity-30 cursor-not-allowed text-slate-300'
                                 : isTransferOpen
-                                  ? 'bg-indigo-600 border-indigo-600 text-white'
-                                  : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-500 hover:text-slate-800'
+                                  ? 'text-indigo-600 font-bold'
+                                  : 'text-slate-400 hover:text-indigo-600'
                             }`}
                           >
-                            <ArrowLeftRight size={10} />
+                            <ArrowLeftRight size={13} />
                           </button>
                         </Tooltip>
 
@@ -471,13 +471,13 @@ export const InventoryColumn: React.FC<InventoryColumnProps> = ({
                           <button
                             onClick={() => handleDisposeBatch(b.inventoryId, b.stockQuantity)}
                             disabled={isZeroStock}
-                            className={`p-1 rounded-lg border transition-colors flex items-center justify-center w-5 h-5 ${
+                            className={`p-1 transition-colors flex items-center justify-center ${
                               isZeroStock
-                                ? 'opacity-40 cursor-not-allowed border-slate-100 bg-slate-50 text-slate-300'
-                                : 'border-slate-200 bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600'
+                                ? 'opacity-30 cursor-not-allowed text-slate-300'
+                                : 'text-slate-400 hover:text-rose-600'
                             }`}
                           >
-                            <Trash2 size={10} />
+                            <Trash2 size={13} />
                           </button>
                         </Tooltip>
                       </div>

@@ -14,7 +14,12 @@ import { Tooltip } from '../../components/ui/tooltip';
 import { ReviewWriteModal } from '../../features/product/components/ReviewWriteModal';
 
 
-export default function AdminInventoryPage() {
+interface AdminInventoryPageProps {
+  lowStockLink?: { productId: number; productOptionId: number | null } | null;
+  clearLowStockLink?: () => void;
+}
+
+export default function AdminInventoryPage({ lowStockLink, clearLowStockLink }: AdminInventoryPageProps) {
   // --- 공유 상태 ---
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [selectedOption, setSelectedOption] = useState<any | null>(null);
@@ -88,16 +93,31 @@ export default function AdminInventoryPage() {
     refreshStockStatus
   );
 
+  // 💡 [추가] 대시보드 재고부족 링크 클릭 시 해당 옵션 자동 선택 및 포커싱 이펙트
+  useEffect(() => {
+    if (lowStockLink && optionListProps.options && optionListProps.options.length > 0) {
+      const foundOption = optionListProps.options.find(
+        (opt: any) => opt.productOptionId === lowStockLink.productOptionId
+      );
+      if (foundOption) {
+        setSelectedOption(foundOption);
+        addLog('success', `[재고부족 링크 연동] 옵션 '${foundOption.optionName}' 자동 활성화 완료.`);
+        // 이 링크 포커싱 바인딩이 완수되었으므로 부모 상태를 지웁니다.
+        if (clearLowStockLink) {
+          clearLowStockLink();
+        }
+      }
+    }
+  }, [lowStockLink, optionListProps.options, clearLowStockLink]);
+
   return (
     <div className="w-full text-slate-800 font-sans">
-      <div className="mb-6 flex items-center justify-between border-b border-slate-200 pb-3">
+      <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-2.5">
         <h2 className="text-xl font-bold text-slate-800">상품 관리</h2>
       </div>
 
       {/* 2. 3단 분할 레이아웃 그리드 */}
-      <div className={`grid grid-cols-1 lg:grid-cols-3 gap-6 items-start transition-all duration-300 ${
-        showConsole ? 'h-[calc(100vh-340px)]' : 'h-[calc(100vh-160px)]'
-      }`}>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start w-full">
         {/* 1단: 상품 목록 */}
         <ProductListStep 
           selectedProduct={selectedProduct}
@@ -107,6 +127,7 @@ export default function AdminInventoryPage() {
           addLog={addLog}
           refreshTrigger={refreshTrigger}
           onOpenVendorModal={() => setShowVendorModal(true)}
+          lowStockLink={lowStockLink}
         />
 
         {/* 2단: 옵션 목록 (하위 속성 & CRUD) */}
@@ -120,7 +141,7 @@ export default function AdminInventoryPage() {
           {...optionListProps}
         />
 
-        {/* 3단: 독립 이관 재고 배치 관리 컬럼 조립 (Features) */}
+        {/* 3단: 독립 이관 재고 배치 관리 컬립 조립 (Features) */}
         <InventoryColumn 
           selectedProduct={selectedProduct}
           selectedOption={selectedOption}
@@ -131,11 +152,11 @@ export default function AdminInventoryPage() {
       </div>
 
       {/* 3. 하단 모니터링 로그 콘솔 */}
-      <footer className="mt-4 bg-slate-900 rounded-2xl border border-slate-800 shadow-2xl p-4 overflow-hidden transition-all duration-300">
+      <footer className="mt-6 bg-slate-900 rounded-2xl border border-slate-800 shadow-2xl p-5 overflow-hidden">
         <div className="flex justify-between items-center select-none cursor-pointer" onClick={() => setShowConsole(!showConsole)}>
           <div className="flex items-center gap-2">
             <div className={`w-2.5 h-2.5 rounded-full bg-emerald-500 ${showConsole ? 'animate-ping' : ''}`} />
-            <h3 className="text-xs font-black text-slate-200 tracking-wider">이관 데이터 및 API 통신 모니터 (최대 50개)</h3>
+            <h3 className="text-xs font-black text-slate-200 tracking-wider">데이터 및 API 통신 모니터 (최대 50개)</h3>
           </div>
           <div className="flex items-center gap-3">
             {showConsole && (

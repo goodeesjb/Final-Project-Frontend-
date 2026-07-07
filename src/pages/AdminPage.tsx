@@ -35,6 +35,7 @@ const NAV: { key: Section; label: string; icon: LucideIcon; group?: string }[] =
 
 export default function AdminPage() {
   const [section, setSection] = useState<Section>('dashboard');
+  const [lowStockLink, setLowStockLink] = useState<{ productId: number; productOptionId: number | null } | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [, navigate] = useLocation();
 
@@ -110,10 +111,22 @@ export default function AdminPage() {
         {/* 콘텐츠 */}
         <main className="flex-1 p-6 overflow-auto">
           <div className="bg-white rounded-xl border border-slate-200 p-6">
-            {section === 'dashboard' && <Dashboard />}
+            {section === 'dashboard' && (
+              <Dashboard
+                onLowStockClick={(productId, productOptionId) => {
+                  setLowStockLink({ productId, productOptionId });
+                  setSection('product');
+                }}
+              />
+            )}
             {section === 'banner' && <BannerManagement />}
             {section === 'popup' && <PopupManagement />}
-            {section === 'product' && <AdminInventoryPage />}
+            {section === 'product' && (
+              <AdminInventoryPage
+                lowStockLink={lowStockLink}
+                clearLowStockLink={() => setLowStockLink(null)}
+              />
+            )}
             {section === 'category' && <CategoryConsole />}
             {section === 'order' && <OrderManagement />}
             {section === 'user' && <UserManagement />}

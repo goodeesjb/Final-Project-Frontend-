@@ -21,7 +21,7 @@ export function TrafficConsole({
       <div className="flex justify-between items-center mb-3 pb-2.5 border-b border-slate-800 select-none">
         <div className="flex items-center gap-2">
           <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
-          <h3 className="text-xs font-black text-slate-200 tracking-wider">이관 데이터 및 API 통신 모니터 (최대 50개)</h3>
+          <h3 className="text-xs font-black text-slate-200 tracking-wider">데이터 및 API 통신 모니터 (최대 50개)</h3>
         </div>
         <button
           onClick={onClearLogs}
