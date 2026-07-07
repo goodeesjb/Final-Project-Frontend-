@@ -263,11 +263,14 @@ export interface OrderHistoryDto {
 }
 
 export interface OrderDetailDto {
+  orderSeq: number;
+  productId: number;
   productName: string;
   optionName: string | null;
   price: number;
   quantity: number;
   subtotal: number;
+  hasReview: boolean;
 }
 
 // --- Delivery ---

@@ -4,6 +4,7 @@ import { requestRefund } from '@/api/refund';
 import type { OrderHistoryDto, OrderDetailDto } from '@/types';
 import { useLocation } from 'wouter';
 import Header from '@/components/Header';
+import { ReviewWriteModal } from '@/features/product/components/ReviewWriteModal';
 
 const DELIVERY_STATUS_LABELS: Record<string, string> = {
   READY: '배송 준비',
@@ -72,6 +73,8 @@ export default function OrderHistoryPage() {
   const [details, setDetails] = useState<OrderDetailDto[]>([]);
   const [detailLoading, setDetailLoading] = useState(false);
   const [refundModal, setRefundModal] = useState<OrderGroup | null>(null);
+  const [reviewTarget, setReviewTarget] = useState<OrderDetailDto | null>(null);
+  const [reviewedSeqs, setReviewedSeqs] = useState<Set<number>>(new Set());
   const [refundReason, setRefundReason] = useState('');
   const [, navigate] = useLocation();
 
@@ -232,16 +235,43 @@ export default function OrderHistoryPage() {
                             <th className="text-right pb-2 font-medium">단가</th>
                             <th className="text-right pb-2 font-medium">수량</th>
                             <th className="text-right pb-2 font-medium">소계</th>
+                            <th className="text-right pb-2 font-medium">리뷰</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-50">
                           {details.map((d, i) => (
                             <tr key={i}>
-                              <td className="py-1.5 text-slate-700">{d.productName}</td>
+                              <td className="py-1.5 text-slate-700">
+                                <button
+                                  onClick={() => navigate(`/product?id=${d.productId}`)}
+                                  className="hover:text-sky-600 hover:underline text-left"
+                                >
+                                  {d.productName}
+                                </button>
+                              </td>
                               <td className="py-1.5 text-slate-500">{d.optionName ?? '-'}</td>
                               <td className="py-1.5 text-right text-slate-600">{d.price?.toLocaleString()}원</td>
                               <td className="py-1.5 text-right text-slate-600">{d.quantity}개</td>
                               <td className="py-1.5 text-right font-medium text-slate-800">{d.subtotal?.toLocaleString()}원</td>
+                              <td className="py-1.5 text-right">
+                                {group.orderStatus === 'PAID' && (
+                                  (d.hasReview || reviewedSeqs.has(d.orderSeq)) ? (
+                                    <button
+                                      onClick={() => navigate(`/product?id=${d.productId}`)}
+                                      className="text-xs px-2 py-1 border border-slate-300 text-slate-600 rounded-lg hover:bg-slate-50"
+                                    >
+                                      리뷰 보러가기
+                                    </button>
+                                  ) : (
+                                    <button
+                                      onClick={() => setReviewTarget(d)}
+                                      className="text-xs px-2 py-1 border border-indigo-300 text-indigo-600 rounded-lg hover:bg-indigo-50"
+                                    >
+                                      리뷰 작성
+                                    </button>
+                                  )
+                                )}
+                              </td>
                             </tr>
                           ))}
                         </tbody>
@@ -312,6 +342,21 @@ export default function OrderHistoryPage() {
           </div>
         </div>
       )}
+
+      {/* 리뷰 작성 모달 */}
+      <ReviewWriteModal
+        isOpen={!!reviewTarget}
+        productId={reviewTarget?.productId ?? 0}
+        productName={reviewTarget?.productName ?? ''}
+        orderSeq={reviewTarget?.orderSeq}
+        onClose={() => setReviewTarget(null)}
+        onSubmitSuccess={() => {
+          if (reviewTarget) {
+            setReviewedSeqs(prev => new Set(prev).add(reviewTarget.orderSeq));
+          }
+          setReviewTarget(null);
+        }}
+      />
     </div>
   );
 }

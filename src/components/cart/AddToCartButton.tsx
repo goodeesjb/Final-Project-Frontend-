@@ -14,6 +14,7 @@ interface Props {
 
 export default function AddToCartButton({ product, onAdded, className, children }: Props) {
   const [optionModal, setOptionModal] = useState<{ product: Product; options: ProductOption[] } | null>(null);
+  const soldOut = product.totalStock <= 0;
 
   async function addWithOption(target: Product, option: ProductOption | null) {
     try {
@@ -57,9 +58,14 @@ export default function AddToCartButton({ product, onAdded, className, children 
     <>
       <button
         onClick={handleClick}
-        className={className ?? "w-full bg-sky-500 hover:bg-sky-600 text-white py-2 rounded-lg font-semibold transition-all duration-150 active:scale-95 text-xs md:text-sm"}
+        disabled={soldOut}
+        className={
+          soldOut
+            ? "w-full bg-slate-200 text-slate-400 py-2 rounded-lg font-semibold cursor-not-allowed text-xs md:text-sm"
+            : className ?? "w-full bg-sky-500 hover:bg-sky-600 text-white py-2 rounded-lg font-semibold transition-all duration-150 active:scale-95 text-xs md:text-sm"
+        }
       >
-        {children ?? '장바구니 추가'}
+        {soldOut ? '품절' : (children ?? '장바구니 추가')}
       </button>
       {optionModal && (
         <OptionSelectModal
