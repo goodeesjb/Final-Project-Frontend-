@@ -4,8 +4,17 @@ import { Plus, MapPin, X } from 'lucide-react';
 import type { CartItem } from '@/types';
 import Header from '@/components/Header';
 import { getMyInfo } from '@/api/user';
-import { fetchAddresses, saveAddress, deleteAddress } from '@/api/address';
-import type { Address, AddressSaveRequest } from '@/api/address';
+import { getAddressList, saveAddress, deleteAddress } from '@/api/address';
+import type { AddressItem } from '@/api/address';
+
+interface AddressSaveRequest {
+  recipient: string;
+  phone: string;
+  zipCode: string;
+  address: string;
+  detailAddress: string;
+  isDefault: boolean;
+}
 
 interface DeliveryForm {
   memberId: string;
@@ -22,7 +31,7 @@ export default function OrderPage() {
   });
   const [, navigate] = useLocation();
 
-  const [addresses, setAddresses] = useState<Address[]>([]);
+  const [addresses, setAddresses] = useState<AddressItem[]>([]);
   const [addrLoading, setAddrLoading] = useState(false);
   const [addrError, setAddrError] = useState('');
   const [addrForm, setAddrForm] = useState<AddressSaveRequest>({
@@ -34,7 +43,7 @@ export default function OrderPage() {
 
   function loadAddresses() {
     setAddrLoading(true); setAddrError('');
-    fetchAddresses()
+    getAddressList()
       .then(list => {
         setAddresses(list);
         const def = list.find(a => a.isDefault) ?? list[0];
@@ -73,7 +82,7 @@ export default function OrderPage() {
     }
   }
 
-  function handleAddressSelect(addr: Address) {
+  function handleAddressSelect(addr: AddressItem) {
     setSelectedAddressNo(addr.addressNo);
     setForm(f => ({ ...f, deliveryAddress: addr.address }));
   }

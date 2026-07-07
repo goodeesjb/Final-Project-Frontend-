@@ -1,5 +1,5 @@
  import { useState } from 'react';
-import { Image, Layers, LayoutDashboard, Home, Menu, X, Tag, Building2, List, ShoppingCart, Package, Truck, RotateCcw, PieChart, ShoppingBag, MessageCircle, HeadphonesIcon, type LucideIcon } from 'lucide-react';
+import { Image, Layers, LayoutDashboard, Home, Menu, X, Tag, Building2, List, ShoppingCart, Package, Truck, RotateCcw, PieChart, ShoppingBag, MessageCircle, HeadphonesIcon, Users, type LucideIcon } from 'lucide-react';
 import { useLocation } from 'wouter';
 import BannerManagement from '@/components/admin/BannerManagement';
 import PopupManagement from '@/components/admin/PopupManagement';
@@ -16,7 +16,10 @@ import ChatManagement from '@/components/admin/ChatManagement';
 import InquiryManagement from '@/components/admin/InquiryManagement';
 import FaqManagement from '@/components/admin/FaqManagement';
 
-type Section = 'dashboard' | 'banner' | 'popup' | 'product' | 'inventory' | 'category' | 'vendor' | 'tag' | 'order' | 'delivery' | 'refund' | 'chat' | 'inquiry' | 'faq';
+// 방금 만든 UserManagement 컴포넌트 불러오기
+import UserManagement from '@/components/admin/UserManagement';
+
+type Section = 'dashboard' | 'banner' | 'popup' | 'product' | 'inventory' | 'category' | 'vendor' | 'tag' | 'order' | 'delivery' | 'refund' | 'chat' | 'inquiry' | 'faq' | 'user';
 
 const NAV: { key: Section; label: string; icon: LucideIcon; group?: string }[] = [
   { key: 'dashboard', label: '대시보드', icon: PieChart, group: '홈' },
@@ -27,6 +30,7 @@ const NAV: { key: Section; label: string; icon: LucideIcon; group?: string }[] =
   { key: 'tag', label: '태그 관리', icon: Tag, group: '상품' },
   // { key: 'product', label: '상품 관리', icon: Package, group: '상품' },
   { key: 'inventory', label: '재고 관리', icon: LayoutDashboard, group: '상품' },
+  { key: 'user', label: '회원 관리', icon: Users, group: '운영' },
   { key: 'order', label: '주문 관리', icon: ShoppingCart, group: '운영' },
   { key: 'delivery', label: '배송 관리', icon: Truck, group: '운영' },
   { key: 'refund', label: '환불 관리', icon: RotateCcw, group: '운영' },
@@ -121,6 +125,7 @@ export default function AdminPage() {
             // {section === 'vendor' && <VendorManagement />}
             {section === 'tag' && <TagManagement />}
             {section === 'order' && <OrderManagement />}
+            {section === 'user' && <UserManagement />}
             {section === 'delivery' && <DeliveryManagement />}
             {section === 'refund' && <RefundManagement />}
             {section === 'chat' && <ChatManagement />}
