@@ -128,7 +128,6 @@ export function CategoryFormModal({
                 type="button"
                 onClick={() => {
                   setShowEditModal(false);
-                  setEditingCategoryCode(null);
                   setEditingCategoryName('');
                   setEditingCategoryParentCode('');
                 }}
@@ -180,7 +179,6 @@ export function CategoryFormModal({
                 type="button"
                 onClick={() => {
                   setShowEditModal(false);
-                  setEditingCategoryCode(null);
                   setEditingCategoryName('');
                   setEditingCategoryParentCode('');
                 }}

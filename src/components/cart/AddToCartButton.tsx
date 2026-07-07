@@ -35,12 +35,12 @@ export default function AddToCartButton({ product, onAdded, className, children 
   async function handleClick(e: MouseEvent) {
     e.stopPropagation();
     try {
-      const options = await fetchProductOptions(product.productId);
+      const options = await fetchProductOptions(product.productId) as any;
       if (options.length > 1) {
         setOptionModal({ product, options });
         return;
       }
-      const selectedOption = options.length === 1 ? options[0] : null;
+      const selectedOption = options.length === 1 ? options[0] as any : null;
       await addWithOption(product, selectedOption);
     } catch (e: unknown) {
       alert(e instanceof Error ? e.message : '장바구니 추가 실패');

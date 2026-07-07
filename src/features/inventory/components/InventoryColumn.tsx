@@ -18,17 +18,12 @@ import {
   updateInventoryBatch, 
   transferInventory 
 } from '../api/inventory';
-import type { ProductOption } from '../../../product/api/product';
+import type { ProductOption } from '../../product/api/product';
 import type { Product, Inventory, InventoryPage } from '../../../types';
 import { Tooltip } from '../../../components/ui/tooltip';
 import { BatchCreateForm } from './BatchCreateForm';
 
-interface InventoryExtended extends Inventory {
-  productOptionId?: number;
-  optionName?: string;
-  batchNo?: number;
-  promotion?: boolean;
-}
+interface InventoryExtended extends Inventory {}
 
 interface InventoryColumnProps {
   selectedProduct: Product | null;
@@ -39,7 +34,7 @@ interface InventoryColumnProps {
 }
 
 export const InventoryColumn: React.FC<InventoryColumnProps> = ({
-  selectedProduct,
+  selectedProduct: _selectedProduct,
   selectedOption,
   options,
   refreshStockStatus,

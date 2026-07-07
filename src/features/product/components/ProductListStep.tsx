@@ -12,8 +12,8 @@ import { getImageUrl } from '../../../core/utils/image';
 
 
 interface ProductListStepProps {
-  selectedProduct: Product | null;
-  setSelectedProduct: (p: Product | null) => void;
+  selectedProduct: any | null;
+  setSelectedProduct: (p: any | null) => void;
   categoryList: Category[];
   vendorList: Vendor[];
   addLog: (type: 'info' | 'success' | 'error', message: string) => void;
@@ -364,7 +364,7 @@ export function ProductListStep({
           </div>
         )}
         <button
-          onClick={() => loadProducts(searchKeyword)}
+          onClick={() => loadProducts(1)}
           className="absolute right-2 top-1.5 px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-[10px] font-bold text-slate-600 transition-colors"
         >
           검색
