@@ -1,0 +1,39 @@
+name: Deploy to Firebase Hosting
+
+on:
+  push:
+    branches:
+      - main  # main 브랜치에 코드가 푸시되면 자동 실행됩니다.
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. 소스코드 체크아웃
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 2. Node.js 환경 세팅
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      # 3. 라이브러리 설치
+      - name: Install dependencies
+        run: npm ci
+
+      # 4. 프로젝트 빌드 (dist 또는 build 폴더 생성)
+      - name: Build project
+        run: npm run build
+
+      # 5. 파이어베이스 호스팅으로 배포 🚀
+      - name: Deploy to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: '${{ secrets.GITHUB_TOKEN }}'
+          firebaseServiceAccount: '${{ secrets.FIREBASE_TOKEN }}' # 깃허브 세크리트에 넣은 토큰
+          projectId: justmarket-front # 💡 아까 1단계에서 만든 내 파이어베이스 프로젝트 ID 적기
+          channelId: live
