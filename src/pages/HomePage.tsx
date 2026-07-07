@@ -4,11 +4,11 @@ import { useLocation } from "wouter";
 import type { Popup, Banner, Product } from "@/types";
 import { fetchActivePopups } from "@/api/popup";
 import { fetchActiveBanners } from "@/api/banner";
-import { fetchProducts, fetchProductOptions } from "@/api/product";
-import { addCartItem } from "@/api/cart";
+import { fetchProducts } from "@/api/product";
 import PopupModal from "@/components/PopupModal";
 import BannerSlider from "@/components/BannerSlider";
 import Header from "@/components/Header";
+import AddToCartButton from "@/components/cart/AddToCartButton";
 
 export default function Home() {
   const [cartCount, setCartCount] = useState(0);
@@ -31,23 +31,6 @@ export default function Home() {
 
   const categories = ['전체', ...Array.from(new Set(products.map(p => p.categoryName).filter(Boolean) as string[]))];
   const filteredProducts = bestTab === '전체' ? products : products.filter(p => p.categoryName === bestTab);
-
-  const handleAddToCart = async (product: Product) => {
-    try {
-      const options = await fetchProductOptions(product.productId);
-      const productOptionId = options.length > 0 ? options[0].productOptionId : null;
-      await addCartItem({
-        productId: product.productId,
-        productOptionId,
-        productName: product.productName,
-        price: product.productPrice,
-        quantity: 1,
-      });
-      setCartCount(prev => prev + 1);
-    } catch (e: unknown) {
-      alert(e instanceof Error ? e.message : '장바구니 추가 실패');
-    }
-  };
 
   const handleToggleWishlist = (productId: number) => {
     setWishlist(prev =>
@@ -144,12 +127,10 @@ export default function Home() {
                     <div className="mb-3 md:mb-4">
                       <span className="text-base md:text-lg font-bold text-slate-800">₩{product.productPrice.toLocaleString()}</span>
                     </div>
-                    <button
-                      onClick={(e) => { e.stopPropagation(); handleAddToCart(product); }}
-                      className="w-full bg-sky-500 hover:bg-sky-600 text-white py-2 rounded-lg font-semibold transition-all duration-150 active:scale-95 text-xs md:text-sm"
-                    >
-                      장바구니 추가
-                    </button>
+                    <AddToCartButton
+                      product={product}
+                      onAdded={() => setCartCount(prev => prev + 1)}
+                    />
                   </div>
                 </div>
               ))}
