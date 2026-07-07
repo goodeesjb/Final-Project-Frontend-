@@ -22,11 +22,23 @@ import { Tooltip } from '../../../components/ui/tooltip';
 export function CategoryConsole() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [showGuide, setShowGuide] = useState<boolean>(false); // 💡 변경 가이드 접기 기본값
+  const [allExpanded, setAllExpanded] = useState<boolean>(false); // 💡 일괄 펼치기/접기 토글용 (접힘이 기본)
   
   // API 및 내부 액션 통신 로그 상태
   const [logs, setLogs] = useState<{ id: string; time: string; type: 'info' | 'success' | 'error'; message: string }[]>([]);
   const [statusMessage, setStatusMessage] = useState<string>('대기 중...');
   const [statusType, setStatusType] = useState<'info' | 'success' | 'error' | 'loading'>('info');
+
+  const handleToggleExpandAll = () => {
+    if (allExpanded) {
+      dragDrop.handleCollapseAll();
+      setAllExpanded(false);
+    } else {
+      dragDrop.handleExpandAll();
+      setAllExpanded(true);
+    }
+  };
 
   const addLog = (type: 'info' | 'success' | 'error', message: string) => {
     const time = new Date().toLocaleTimeString('ko-KR', { hour12: false });
@@ -67,7 +79,7 @@ export function CategoryConsole() {
       
       const initialExpanded: Record<number, boolean> = {};
       sortedData.forEach(c => {
-        initialExpanded[c.categoryCode] = true;
+        initialExpanded[c.categoryCode] = false; // 기본값을 접힌 상태로 설정
       });
       dragDrop.setExpandedParents(prev => ({ ...initialExpanded, ...prev }));
       addLog('success', '카테고리 데이터 로드 및 정렬 매핑 완료.');
@@ -90,22 +102,22 @@ export function CategoryConsole() {
       case 'success':
         return {
           bg: 'bg-emerald-50 border-emerald-200 text-emerald-800',
-          icon: <CheckCircle2 className="text-emerald-500" size={20} />
+          icon: <CheckCircle2 className="text-emerald-500" size={16} />
         };
       case 'error':
         return {
           bg: 'bg-rose-50 border-rose-200 text-rose-800',
-          icon: <AlertCircle className="text-rose-500" size={20} />
+          icon: <AlertCircle className="text-rose-500" size={16} />
         };
       case 'loading':
         return {
           bg: 'bg-indigo-50 border-indigo-200 text-indigo-800',
-          icon: <RefreshCw className="animate-spin text-indigo-500" size={20} />
+          icon: <RefreshCw className="animate-spin text-indigo-500" size={16} />
         };
       default:
         return {
           bg: 'bg-slate-50 border-slate-200 text-slate-800',
-          icon: <Info className="text-slate-500" size={20} />
+          icon: <Info className="text-slate-500" size={16} />
         };
     }
   };
@@ -113,24 +125,28 @@ export function CategoryConsole() {
   const statusStyle = getStatusVisualStyles();
 
   return (
-    <div className="p-6 max-w-5xl mx-auto bg-slate-50/50 rounded-2xl border border-slate-100 shadow-sm text-slate-800 font-sans">
+    <div className="w-full text-slate-800 font-sans">
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="text-xl font-bold text-slate-800">카테고리 관리</h2>
+      </div>
       
-      {/* 1. 상단 헤더 */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 border-b border-slate-200 pb-5">
-        <div>
-          <div className="flex items-center gap-3">
-            <h2 className="text-2xl font-bold text-slate-800 tracking-tight">쇼핑몰 카테고리 정렬 관리</h2>
-            {dragDrop.isDirty && (
-              <span className="px-2 py-0.5 text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 rounded-full animate-pulse">
-                ⚠️ 변경사항 저장 필요
-              </span>
-            )}
-          </div>
-          <p className="text-sm text-slate-500 mt-1">
-            HTML5 Drag & Drop API를 활용한 대분류/중분류 노출 순서 관리 화면 (동일 계층 내 정렬 가능)
-          </p>
+      {/* 1. 통합 액션 & 처리결과 바 (헤더 및 상세 콘솔 제거) */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 border-b border-slate-200 pb-3 select-none">
+        {/* 좌측: 콤팩트한 처리 결과 상태 뱃지 */}
+        <div className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold shadow-xs ${statusStyle.bg}`}>
+          {statusStyle.icon}
+          <span className="truncate max-w-[280px] sm:max-w-[400px]">
+            {statusMessage.split('\n')[0]}
+          </span>
         </div>
-        <div className="flex items-center gap-2">
+
+        {/* 우측: 유틸리티 버튼 모음 */}
+        <div className="flex items-center gap-2 ml-auto sm:ml-0">
+          {dragDrop.isDirty && (
+            <span className="px-2.5 py-0.5 text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 rounded-full animate-pulse mr-1">
+              ⚠️ 변경사항 저장 필요
+            </span>
+          )}
           {dragDrop.isDirty && (
             <Tooltip content="순서 저장 적용">
               <button
@@ -150,20 +166,24 @@ export function CategoryConsole() {
               <Plus size={16} />
             </button>
           </Tooltip>
-          <Tooltip content="전체 펼치기">
+          <Tooltip content={allExpanded ? "전체 접기" : "전체 펼치기"}>
             <button
-              onClick={dragDrop.handleExpandAll}
+              onClick={handleToggleExpandAll}
               className="flex items-center justify-center w-9 h-9 bg-white border border-slate-200 hover:border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50 active:scale-95 transition-all shadow-sm cursor-pointer"
             >
-              <ChevronDown size={16} />
+              {allExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
             </button>
           </Tooltip>
-          <Tooltip content="전체 접기">
+          <Tooltip content={showGuide ? "가이드 접기" : "정렬 변경 가이드"}>
             <button
-              onClick={dragDrop.handleCollapseAll}
-              className="flex items-center justify-center w-9 h-9 bg-white border border-slate-200 hover:border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50 active:scale-95 transition-all shadow-sm cursor-pointer"
+              onClick={() => setShowGuide(!showGuide)}
+              className={`flex items-center justify-center w-9 h-9 border rounded-lg active:scale-95 transition-all shadow-sm cursor-pointer ${
+                showGuide
+                  ? 'bg-indigo-50 border-indigo-300 text-indigo-600 hover:bg-indigo-100'
+                  : 'bg-white border-slate-200 hover:border-slate-300 text-slate-700 hover:bg-slate-50'
+              }`}
             >
-              <ChevronUp size={16} />
+              <Info size={16} />
             </button>
           </Tooltip>
           <Tooltip content="새로고침">
@@ -178,58 +198,25 @@ export function CategoryConsole() {
         </div>
       </div>
 
-      {/* 2. 안내 및 결과 패널 */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
-        {/* 가이드 */}
-        <div className="lg:col-span-7 bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
-          <div>
-            <h3 className="text-sm font-semibold text-slate-800 mb-3 flex items-center gap-2">
-              <Info size={16} className="text-indigo-500" />
-              정렬 변경 가이드
-            </h3>
-            <ul className="text-xs text-slate-600 space-y-2 leading-relaxed">
-              <li className="flex items-start gap-1.5">
-                <span className="text-indigo-500 font-bold">•</span>
-                <span>각 카테고리 좌측의 <strong>그립 아이콘(⋮⋮)</strong> 영역을 드래그하여 순서를 변경할 수 있습니다.</span>
-              </li>
-              <li className="flex items-start gap-1.5">
-                <span className="text-indigo-500 font-bold">•</span>
-                <span><strong>대분류</strong>는 대분류끼리만, <strong>중분류</strong>는 동일한 대분류 내 중분류끼리만 순서 교환이 가능합니다.</span>
-              </li>
-              <li className="flex items-start gap-1.5">
-                <span className="text-indigo-500 font-bold">•</span>
-                <span>순서 조정을 마치면 즉시 변경 사항이 DB에 저장되고 최신 정렬로 자동 조회됩니다.</span>
-              </li>
-            </ul>
-          </div>
-          <div className="mt-4 pt-4 border-t border-slate-100 flex items-center gap-2">
-            <span className="inline-block w-2.5 h-2.5 bg-indigo-500 rounded-full animate-pulse"></span>
-            <span className="text-xs text-slate-500 font-medium">실시간 API 통신 활성화 상태</span>
-          </div>
+      {/* 1-1. 가이드 토글 확장 영역 */}
+      {showGuide && (
+        <div className="mb-4 p-4 bg-white border border-slate-200 rounded-xl shadow-xs animate-fade-in text-xs text-slate-600">
+          <h3 className="text-xs font-semibold text-slate-800 mb-2 flex items-center gap-1.5">
+            <Info size={14} className="text-indigo-500" />
+            정렬 변경 가이드라인
+          </h3>
+          <ul className="space-y-1.5 leading-relaxed">
+            <li className="flex items-start gap-1.5">
+              <span className="text-indigo-500 font-bold">•</span>
+              <span>각 카테고리 좌측의 <strong>그립 아이콘(⋮⋮)</strong> 영역을 드래그하여 순서를 변경할 수 있습니다.</span>
+            </li>
+            <li className="flex items-start gap-1.5">
+              <span className="text-indigo-500 font-bold">•</span>
+              <span><strong>대분류</strong>는 대분류끼리만, <strong>중분류</strong>는 동일한 대분류 내 중분류끼리만 순서 교환이 가능합니다.</span>
+            </li>
+          </ul>
         </div>
-
-        {/* 상태/결과 콘솔 */}
-        <div className="lg:col-span-5 flex flex-col h-full">
-          <div className={`flex items-start gap-3 p-4 rounded-xl border ${statusStyle.bg} shadow-xs mb-3 flex-1`}>
-            <div className="mt-0.5">{statusStyle.icon}</div>
-            <div className="flex-1 min-w-0">
-              <h4 className="text-sm font-semibold mb-1">처리 결과</h4>
-              <p className="text-xs font-medium opacity-90 break-words whitespace-pre-line">
-                {statusMessage.split('\n')[0]}
-              </p>
-            </div>
-          </div>
-          
-          {/* 터미널 상세 콘솔 */}
-          <div className="bg-slate-950 text-slate-300 p-3 rounded-xl border border-slate-800 font-mono text-[11px] h-28 overflow-y-auto flex flex-col shadow-inner">
-            <div className="flex items-center gap-1.5 text-slate-500 border-b border-slate-800 pb-1.5 mb-1.5">
-              <Terminal size={12} />
-              <span>Console Log</span>
-            </div>
-            <pre className="flex-1 whitespace-pre-wrap text-left text-slate-300">{statusMessage}</pre>
-          </div>
-        </div>
-      </div>
+      )}
 
       {/* 3. 카테고리 트리 */}
       <CategoryTreeView

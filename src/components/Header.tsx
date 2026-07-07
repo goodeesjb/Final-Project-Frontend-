@@ -3,6 +3,10 @@ import { ShoppingCart, Search, Menu, X, User, LogOut, LogIn, ChevronDown, Packag
 import { useLocation } from 'wouter';
 import CategoryDropdown from '../features/category/components/CategoryDropdown';
 import './Header.css';
+import * as authApi from '../api/auth';
+import { fetchProducts } from '../api/product';
+import type { Product } from '../types';
+import { getImageUrl } from '../core/utils/image';
 
 interface UserInfo {
   loginId: string;
@@ -39,6 +43,14 @@ export default function Header({ cartCount = 0 }: Props) {
   const [user, setUser] = useState<UserInfo | null>(null);
   const [, navigate] = useLocation();
 
+  const [searchQuery, setSearchQuery] = useState('');
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [dropdownResults, setDropdownResults] = useState<Product[]>([]);
+  const [dropdownLoading, setDropdownLoading] = useState(false);
+
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const debounceRef = useRef<any>(null);
+
   useEffect(() => {
     function readUser() {
       const stored = localStorage.getItem('grmarket_user');
@@ -63,12 +75,24 @@ export default function Header({ cartCount = 0 }: Props) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  function handleLogout() {
-    localStorage.removeItem('grmarket_user');
-    window.dispatchEvent(new Event('grmarket-auth-change'));
-    setUser(null);
-    setUserMenuOpen(false);
-    navigate('/');
+  // 💡 서버랑 통신해야 하니까 함수 이름 앞에 꼭 'async'를 붙여야 해!
+  async function handleLogout() {
+    // 버튼 잘못 눌렀을 때를 대비한 안전장치
+    if (!confirm('로그아웃 하시겠습니까?')) return;
+
+    try {
+      // 🚨 백엔드로 로그아웃 요청 쏘기 (DB 리프레시 토큰 파기 + 브라우저 스토리지 3종 세트 청소 완료)
+      // auth.ts에 다 몰아넣었기 때문에 여기서 localStorage.removeItem을 또 쓸 필요가 없어!
+      await authApi.logout();
+
+      window.dispatchEvent(new Event('grmarket-auth-change'));
+      setUser(null);
+      setUserMenuOpen(false);
+
+      navigate('/');
+    } catch (error: any) {
+      alert(error.message || '로그아웃 처리 중 문제가 발생했습니다.');
+    }
   }
 
   function handleCartClick() {
@@ -106,7 +130,7 @@ export default function Header({ cartCount = 0 }: Props) {
   function handleDropdownItemClick(product: Product) {
     setDropdownOpen(false);
     setSearchQuery(product.productName);
-    navigate(`/search?q=${encodeURIComponent(product.productName)}`);
+    navigate(`/product?id=${product.productId}`);
   }
 
   return (
@@ -172,7 +196,7 @@ export default function Header({ cartCount = 0 }: Props) {
                   >
                     <div className="w-10 h-10 flex-shrink-0 rounded-lg bg-slate-100 overflow-hidden">
                       {product.productThumbnail ? (
-                        <img src={product.productThumbnail} alt={product.productName} className="w-full h-full object-cover" />
+                        <img src={getImageUrl(product.productThumbnail)} alt={product.productName} className="w-full h-full object-cover" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-slate-300 text-[10px]">없음</div>
                       )}
@@ -238,7 +262,7 @@ export default function Header({ cartCount = 0 }: Props) {
                       <User className="w-4 h-4 text-slate-400" />
                       마이페이지
                     </button>
-                    {user.role === '2' && (
+                    {user.role === 'ADMIN' && (
                       <button
                         onClick={() => { setUserMenuOpen(false); navigate('/admin'); }}
                         className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-emerald-600 hover:bg-emerald-50 transition-colors"
@@ -375,7 +399,7 @@ export default function Header({ cartCount = 0 }: Props) {
                   >
                     <User className="w-4 h-4 text-slate-400" />마이페이지
                   </button>
-                  {user.role === '2' && (
+                  {user.role === 'ADMIN' && (
                     <button
                       onClick={() => { setMobileOpen(false); navigate('/admin'); }}
                       className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"

@@ -106,6 +106,7 @@ export default function CartPage() {
 
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-slate-800 truncate">{item.productName}</p>
+                    {item.optionName && <p className="text-xs text-slate-400 truncate">{item.optionName}</p>}
                     <p className="text-sky-600 font-bold text-sm">{item.price.toLocaleString()}원</p>
                   </div>
 

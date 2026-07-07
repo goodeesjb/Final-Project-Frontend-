@@ -64,7 +64,7 @@ export default function CategoryDropdown({ isOpen, onClose }: Props) {
         {activeCategory ? (
           <div>
             <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-3 px-1">
-              {activeCategory.categoryName} 하위 분류
+              {activeCategory.categoryName}
             </h4>
             {activeCategory.subCategory && activeCategory.subCategory.length > 0 ? (
               <div className="flex flex-col gap-1">

@@ -114,22 +114,28 @@ export default function DeliveryManagement() {
                       </span>
                     </td>
                     <td className="py-3 pr-4">
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="text"
-                          placeholder="운송장 번호"
-                          value={trackingInputs[order.orderNo] ?? ''}
-                          onChange={e => setTrackingInputs(prev => ({ ...prev, [order.orderNo]: e.target.value }))}
-                          className="border border-slate-300 rounded px-2 py-1 text-xs w-32 focus:outline-none focus:ring-1 focus:ring-sky-400"
-                        />
-                        <button
-                          onClick={() => handleTrackingSubmit(order.orderNo)}
-                          disabled={working === order.orderNo + '_tracking'}
-                          className="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded disabled:opacity-50"
-                        >
-                          등록
-                        </button>
-                      </div>
+                      {order.trackingNo ? (
+                        <span className="font-mono text-xs text-slate-700 bg-slate-100 px-2 py-1 rounded">
+                          {order.trackingNo}
+                        </span>
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            placeholder="운송장 번호"
+                            value={trackingInputs[order.orderNo] ?? ''}
+                            onChange={e => setTrackingInputs(prev => ({ ...prev, [order.orderNo]: e.target.value }))}
+                            className="border border-slate-300 rounded px-2 py-1 text-xs w-32 focus:outline-none focus:ring-1 focus:ring-sky-400"
+                          />
+                          <button
+                            onClick={() => handleTrackingSubmit(order.orderNo)}
+                            disabled={working === order.orderNo + '_tracking'}
+                            className="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded disabled:opacity-50"
+                          >
+                            등록
+                          </button>
+                        </div>
+                      )}
                     </td>
                     <td className="py-3">
                       {nextStatus ? (

@@ -259,7 +259,7 @@ export function ProductListStep({
   };
 
   return (
-  <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col h-[calc(100vh-180px)] min-h-[550px]">
+  <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col h-full min-h-[550px]">
     <div className="flex justify-between items-center mb-4 select-none">
       <div className="flex items-center gap-2">
         <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">

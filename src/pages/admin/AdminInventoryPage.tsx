@@ -33,6 +33,9 @@ export default function AdminInventoryPage() {
   const [showTestReviewModal, setShowTestReviewModal] = useState(false);
   const [testReviewMode, setTestReviewMode] = useState<'create' | 'update'>('create');
 
+  // 콘솔 펼침/접기 상태 (기본값: false, 즉 접힘)
+  const [showConsole, setShowConsole] = useState(false);
+
   // 콘솔 로그 상태
   const [logs, setLogs] = useState<{ id: string; time: string; type: 'info' | 'success' | 'error'; message: string }[]>([]);
 
@@ -86,44 +89,15 @@ export default function AdminInventoryPage() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-100 p-4 sm:p-6 text-slate-800 font-sans">
-      {/* 1. 상단 헤더 */}
-<header className="mb-6 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm select-none animate-fade-in flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-  <div className="flex items-center gap-3">
-    <div className="p-2.5 bg-indigo-600 text-white rounded-xl shadow-md shadow-indigo-200">
-      <Package size={22} />
-    </div>
-    <div>
-      <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-800">재고 및 상품 콘솔 플레이그라운드</h1>
-      <p className="text-xs text-slate-400 font-medium">샌드박스 고속 테스트 & 데이터 라이브 이관 모니터링</p>
-    </div>
-  </div>
-  
-  <div className="flex gap-2">
-    <button
-      onClick={() => {
-        setTestReviewMode('create');
-        setShowTestReviewModal(true);
-      }}
-      className="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-md shadow-amber-200 transition-all active:scale-95 flex items-center gap-1.5"
-    >
-      <span>📝 리뷰 등록 모달</span>
-    </button>
-    <button
-      onClick={() => {
-        setTestReviewMode('update');
-        setShowTestReviewModal(true);
-      }}
-      className="px-3.5 py-2 bg-indigo-500 hover:bg-indigo-600 active:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-200 transition-all active:scale-95 flex items-center gap-1.5"
-    >
-      <span>✏️ 리뷰 수정 모달</span>
-    </button>
-  </div>
-</header>
-
+    <div className="w-full text-slate-800 font-sans">
+      <div className="mb-6 flex items-center justify-between border-b border-slate-200 pb-3">
+        <h2 className="text-xl font-bold text-slate-800">상품 관리</h2>
+      </div>
 
       {/* 2. 3단 분할 레이아웃 그리드 */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+      <div className={`grid grid-cols-1 lg:grid-cols-3 gap-6 items-start transition-all duration-300 ${
+        showConsole ? 'h-[calc(100vh-340px)]' : 'h-[calc(100vh-160px)]'
+      }`}>
         {/* 1단: 상품 목록 */}
         <ProductListStep 
           selectedProduct={selectedProduct}
@@ -157,38 +131,51 @@ export default function AdminInventoryPage() {
       </div>
 
       {/* 3. 하단 모니터링 로그 콘솔 */}
-      <footer className="mt-6 bg-slate-900 rounded-2xl border border-slate-800 shadow-2xl p-5 overflow-hidden">
-        <div className="flex justify-between items-center mb-3 pb-2.5 border-b border-slate-800 select-none">
+      <footer className="mt-4 bg-slate-900 rounded-2xl border border-slate-800 shadow-2xl p-4 overflow-hidden transition-all duration-300">
+        <div className="flex justify-between items-center select-none cursor-pointer" onClick={() => setShowConsole(!showConsole)}>
           <div className="flex items-center gap-2">
-            <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
+            <div className={`w-2.5 h-2.5 rounded-full bg-emerald-500 ${showConsole ? 'animate-ping' : ''}`} />
             <h3 className="text-xs font-black text-slate-200 tracking-wider">이관 데이터 및 API 통신 모니터 (최대 50개)</h3>
           </div>
-          <button
-            onClick={() => setLogs([])}
-            className="text-[10px] font-bold text-slate-500 hover:text-slate-300 transition-colors uppercase tracking-wider"
-          >
-            Clear Console
-          </button>
+          <div className="flex items-center gap-3">
+            {showConsole && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLogs([]);
+                }}
+                className="text-[10px] font-bold text-slate-500 hover:text-slate-350 transition-colors uppercase tracking-wider"
+              >
+                Clear Console
+              </button>
+            )}
+            <span className="text-slate-500 hover:text-slate-300 text-[10px] font-bold transition-colors">
+              {showConsole ? '접기 ▲' : '펼치기 ▼'}
+            </span>
+          </div>
         </div>
-        <div className="h-28 overflow-y-auto font-mono text-[10px] leading-relaxed space-y-1 pr-1 custom-scrollbar text-left">
-          {logs.length === 0 ? (
-            <div className="text-slate-600 italic py-8 text-center select-none">No api traffic captured yet. Interact with the sandbox.</div>
-          ) : (
-            logs.map(log => (
-              <div key={log.id} className="flex gap-2.5 border-b border-slate-800/40 pb-1 last:border-0">
-                <span className="text-slate-500 select-none">{log.time}</span>
-                <span className={`font-bold select-none uppercase tracking-wider ${
-                  log.type === 'success' ? 'text-emerald-400' :
-                  log.type === 'error' ? 'text-rose-400' : 'text-sky-400'
-                }`}>[{log.type}]</span>
-                <span className={
-                  log.type === 'success' ? 'text-emerald-300/90' :
-                  log.type === 'error' ? 'text-rose-300/90' : 'text-slate-300/90'
-                }>{log.message}</span>
-              </div>
-            ))
-          )}
-        </div>
+        
+        {showConsole && (
+          <div className="h-28 overflow-y-auto font-mono text-[10px] leading-relaxed space-y-1 pr-1 custom-scrollbar text-left mt-3 pt-2.5 border-t border-slate-800 animate-fade-in">
+            {logs.length === 0 ? (
+              <div className="text-slate-600 italic py-8 text-center select-none">No api traffic captured yet. Interact with the sandbox.</div>
+            ) : (
+              logs.map(log => (
+                <div key={log.id} className="flex gap-2.5 border-b border-slate-800/40 pb-1 last:border-0">
+                  <span className="text-slate-500 select-none">{log.time}</span>
+                  <span className={`font-bold select-none uppercase tracking-wider ${
+                    log.type === 'success' ? 'text-emerald-400' :
+                    log.type === 'error' ? 'text-rose-400' : 'text-sky-400'
+                  }`}>[{log.type}]</span>
+                  <span className={
+                    log.type === 'success' ? 'text-emerald-300/90' :
+                    log.type === 'error' ? 'text-rose-300/90' : 'text-slate-300/90'
+                  }>{log.message}</span>
+                </div>
+              ))
+            )}
+          </div>
+        )}
       </footer>
 
       {/* 업체 관리 모달 팝업 */}
