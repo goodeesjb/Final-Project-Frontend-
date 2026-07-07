@@ -268,7 +268,7 @@ export default function OrderManagement() {
                           disabled={working === o.orderNo}
                           className="text-xs px-2 py-1 rounded bg-orange-100 hover:bg-orange-200 text-orange-700 disabled:opacity-50"
                         >
-                          환불 요청
+                          환불
                         </button>
                       )}
 
