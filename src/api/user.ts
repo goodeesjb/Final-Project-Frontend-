@@ -1,6 +1,6 @@
 import { fetchWithAuth } from './apiClient'; // 💡 똑똑한 통제실 가져오기
 
-const BASE = '/api/users';
+const BASE = 'https://api.justmkt.shop/api/users';
 
 export interface UserInfo {
   loginId: string;
