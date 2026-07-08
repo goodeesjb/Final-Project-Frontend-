@@ -1,6 +1,6 @@
 import { fetchWithAuth } from './apiClient'; // 🚨 우리가 방금 만든 똑똑한 함수 가져오기
 
-const BASE = 'https://api.justmkt.shop/api/addresses';
+const BASE = '/api/addresses';
 
 // getHeaders() 함수 싹 다 지움. apiClient에서 fetchWithAuth가 알아서 다 해줌!
 
