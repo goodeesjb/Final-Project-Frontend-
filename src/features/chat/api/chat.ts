@@ -1,4 +1,4 @@
-const BASE = '/api/chat';
+const BASE = 'https://api.justmkt.shop/api/chat';
 
 export interface ChatRoomDto {
   roomId: number;
