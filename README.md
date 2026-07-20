@@ -1,73 +1,21 @@
-# React + TypeScript + Vite
+# 🛒 E-Commerce ERP 관리자 시스템 (Backend)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+이 레포지토리는 쿠팡, 마켓컬리 스타일의 쇼핑몰을 운영하기 위한 **관리자(ERP) 시스템 프론트엔드 코드**를 관리하는 공간입니다.
 
-Currently, two official plugins are available:
+## 📌 프로젝트 개요
+* **프로젝트 목적:** 상품의 재고 관리, 회원 관리 등을 도맡는 강력하고 안정적인 백오피스 구축
+* **프론트엔드 연동:** React 기반의 클라이언트와 REST API를 통한 통신
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 🛠 개발 환경 및 기술 스택 (예정)
+* **Language:** Java
+* **Framework:** Spring Boot
+* **Database:** Spring Data JPA, (사용할 DB 이름 예: MySQL, Oracle 등)
+* **Tool:** STS (Spring Tool Suite), Git, GitHub
 
-## React Compiler
+## 👨‍💻 팀원 및 담당 역할
+* **상현:** 회원 관리(로그인/회원가입) API 설계 및 구현, DB 더미 데이터 자동화 구축
+* **태웅:** 스프링 부트 프로젝트 초기 세팅 및 구조 뼈대 작업 , 상품 및 재고 , CICD 배포
+* **승준:** 팝업 및 배너 관리 , 1:1 채팅상담 , FAQ 및 고객센터
+* **승우:** 팝주문, 결제, 배송 관리
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
